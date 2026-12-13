@@ -940,6 +940,9 @@
       background: var(--accent-soft, #FFF0F5);
     }
 
+    .sync-state { font-weight: 700; color: var(--accent-dark) !important; }
+    .sync-state:empty { display: none; }
+    #sync-chip { margin-left: 6px; }
     .day-weather { margin: 6px 0 0 !important; font-size: 12px; color: #7A5C52 !important; font-weight: 700; line-height: 1.5; }
     .leg-dark { flex: 1 0 100%; color: #5642B8; font-weight: 700; }
 
@@ -1162,6 +1165,7 @@
       <button class="btn-pill" id="btn-edit-title">✏️ 改標題</button>
     </div>
     <button class="trip-countdown" id="trip-countdown" style="display:none;"></button>
+    <button class="trip-countdown" id="sync-chip" style="display:none;"></button>
 
     <div class="day-tabs" id="day-tabs"></div>
   </header>
@@ -1232,6 +1236,28 @@
 
   <!-- VIEW 3: SETTINGS / API / BACKUP -->
   <section id="view-settings" class="view-section">
+    <div class="settings-card" id="sync-card">
+      <h3>👫 雙人即時同步</h3>
+      <p>你同另一半各自用自己部手機改行程，對方幾秒內就會見到。相同一日兩個人同時改，以後改嗰個為準。</p>
+      <p id="sync-state-text" class="sync-state"></p>
+      <div id="sync-off">
+        <button class="btn-pill btn-primary" id="btn-sync-create">✨ 開始同步（用呢部手機嘅行程）</button>
+        <div class="form-group" style="margin-top:14px;">
+          <label>或者：貼上另一半俾你嘅邀請連結</label>
+          <input type="text" id="input-sync-code" placeholder="貼上邀請連結" autocomplete="off" autocapitalize="off" />
+        </div>
+        <button class="btn-pill" id="btn-sync-join">🔗 加入對方嘅行程</button>
+      </div>
+      <div id="sync-on" style="display:none;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-pill btn-primary" id="btn-sync-share">💌 傳邀請連結俾另一半</button>
+          <button class="btn-pill" id="btn-sync-copy">📋 複製邀請連結</button>
+          <button class="btn-pill" id="btn-sync-stop" style="color:#B91C1C; border-color:#FECACA;">⏹️ 停止同步</button>
+        </div>
+        <p style="margin-top:10px;">⚠️ 有呢條連結嘅人都改到你哋嘅行程，只好傳俾另一半。</p>
+      </div>
+    </div>
+
     <div class="settings-card">
       <h3>🎨 外觀設定</h3>
       <p>揀你鍾意嘅顏色同背景。呢啲設定只會存喺呢部手機。</p>
@@ -1288,7 +1314,7 @@
 
     <div class="settings-card">
       <h3>📤 分享 / 備份行程（JSON）</h3>
-      <p>改完行程可以匯出檔案傳俾另一半匯入，或者之後叫 Claude Code 接上 Firebase 做雙人即時同步！</p>
+      <p>可以匯出檔案留底做備份，或者傳俾另一半匯入。</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-pill" id="btn-export-json">⬇️ 匯出行程備份</button>
         <label class="btn-pill" style="cursor:pointer;">
@@ -1604,6 +1630,7 @@
     function saveState(msg = '已自動儲存 ✨') {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       showToast(msg);
+      syncSchedulePush();
     }
 
     function showToast(text) {
@@ -2345,7 +2372,11 @@
       const stops = state.days[activeDayIdx].stops;
       if (id) {
         const i = stops.findIndex(s => s.id === id);
-        if (i >= 0) stops[i] = { ...stops[i], ...stopData };
+        if (i >= 0) {
+          const photoChanged = stops[i].img !== stopData.img;
+          stops[i] = { ...stops[i], ...stopData };
+          if (photoChanged) delete stops[i].imgId;
+        }
       } else {
         // 新行程插入揀好嘅位置，後面時間唔夠就自動順延
         const nDay = state.days[activeDayIdx];
@@ -3439,10 +3470,403 @@
       if (activeView === 'map') renderMapData();
     }
 
+    // ===== 👫 雙人即時同步（Firebase Firestore）=====
+    // 雲端文件 trips/{同步碼}：title / subtitle / wishlist / dayOrder / days.{dayId}
+    // 相片（base64）另外存 trips/{同步碼}/photos/{imgId}，避免主文件過大
+    const FIREBASE_CONFIG = null;
+    const FB_SDK = 'https://www.gstatic.com/firebasejs/12.9.0/';
+    const SYNC_ROOM_KEY = 'kyushu_sync_room';
+    const SYNC_BASE_KEY = 'kyushu_sync_base';
+    let syncRoom = localStorage.getItem(SYNC_ROOM_KEY) || '';
+    let syncBase = null;        // 上次見到嘅雲端版本（每個單位一條穩定字串）
+    let syncStatus = 'off';     // off | connecting | ok | saving | offline | error
+    let syncErrText = '';
+    let fb = null;
+    let syncUnsub = null;
+    let syncPushTimer = null;
+    let syncPendingSnap = null;
+    const syncPhotoSkip = new Set();
+    const syncPhotoFetching = new Set();
+
+    // key 排序嘅 JSON，用嚟比較（Firestore 唔保證 key 次序）
+    function stableStr(v) {
+      if (Array.isArray(v)) return '[' + v.map(stableStr).join(',') + ']';
+      if (v && typeof v === 'object') {
+        return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort()
+          .map(k => JSON.stringify(k) + ':' + stableStr(v[k])).join(',') + '}';
+      }
+      return JSON.stringify(v === undefined ? null : v);
+    }
+
+    function isDataImg(v) { return typeof v === 'string' && v.startsWith('data:'); }
+
+    function cloudStop(s) {
+      const o = JSON.parse(JSON.stringify(s));
+      if (isDataImg(o.img)) o.img = '';
+      return o;
+    }
+
+    function allLocalStops() {
+      const out = [];
+      state.days.forEach(d => d.stops.forEach(s => out.push(s)));
+      (state.wishlist || []).forEach(s => out.push(s));
+      return out;
+    }
+
+    function localUnits() {
+      const u = {
+        title: state.title || '',
+        subtitle: state.subtitle || '',
+        wishlist: (state.wishlist || []).map(cloudStop),
+        dayOrder: state.days.map(d => d.id)
+      };
+      state.days.forEach(d => {
+        u['day:' + d.id] = { ...JSON.parse(JSON.stringify(d)), stops: d.stops.map(cloudStop) };
+      });
+      return u;
+    }
+
+    function cloudUnits(data) {
+      const u = {
+        title: data.title || '',
+        subtitle: data.subtitle || '',
+        wishlist: data.wishlist || [],
+        dayOrder: data.dayOrder || []
+      };
+      Object.keys(data.days || {}).forEach(id => { u['day:' + id] = data.days[id]; });
+      return u;
+    }
+
+    function unitField(k) { return k.startsWith('day:') ? 'days.' + k.slice(4) : k; }
+
+    function syncDocRef() { return fb.doc(fb.db, 'trips', syncRoom); }
+
+    function saveSyncBase() {
+      try {
+        if (syncBase) localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(syncBase));
+        else localStorage.removeItem(SYNC_BASE_KEY);
+      } catch (e) {}
+    }
+
+    function setSyncStatus(st, errText) {
+      syncStatus = st;
+      syncErrText = errText || '';
+      renderSyncUI();
+    }
+
+    function renderSyncUI() {
+      document.getElementById('sync-card').style.display = FIREBASE_CONFIG ? '' : 'none'; // 未開通就收埋
+      const on = !!syncRoom;
+      const label = {
+        off: '',
+        connecting: '⏳ 連線緊…',
+        ok: '👫 已同步',
+        saving: '⏫ 上傳緊…',
+        offline: '📴 離線（返上網會自動同步）',
+        error: '⚠️ 同步出錯'
+      }[syncStatus] || '';
+      const chip = document.getElementById('sync-chip');
+      chip.style.display = on && label ? '' : 'none';
+      chip.textContent = label.replace('（返上網會自動同步）', '');
+      document.getElementById('sync-off').style.display = on ? 'none' : '';
+      document.getElementById('sync-on').style.display = on ? '' : 'none';
+      let text = on ? '狀態：' + label : '';
+      if (syncErrText) text = (text ? text + ' · ' : '⚠️ ') + syncErrText;
+      if (!FIREBASE_CONFIG) text = '⚠️ 同步功能仲未開通';
+      document.getElementById('sync-state-text').textContent = text;
+    }
+
+    async function syncLoadSdk() {
+      if (fb) return fb;
+      if (!FIREBASE_CONFIG) throw new Error('同步功能仲未開通');
+      const [appM, fsM] = await Promise.all([
+        import(FB_SDK + 'firebase-app.js'),
+        import(FB_SDK + 'firebase-firestore.js')
+      ]);
+      const app = appM.initializeApp(FIREBASE_CONFIG);
+      let db;
+      try {
+        db = fsM.initializeFirestore(app, {
+          localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() })
+        });
+      } catch (e) {
+        db = fsM.getFirestore(app);
+      }
+      fb = {
+        db, doc: fsM.doc, setDoc: fsM.setDoc, updateDoc: fsM.updateDoc, getDoc: fsM.getDoc,
+        getDocFromServer: fsM.getDocFromServer, onSnapshot: fsM.onSnapshot, serverTimestamp: fsM.serverTimestamp
+      };
+      return fb;
+    }
+
+    // 新影嘅相：派一個雲端 ID 再上傳
+    function syncUploadPhotos() {
+      allLocalStops().forEach(s => {
+        if (!isDataImg(s.img) || s.imgId || syncPhotoSkip.has(s.id)) return;
+        if (s.img.length > 950000) {
+          syncPhotoSkip.add(s.id);
+          showToast('有張相太大，對方會睇唔到嗰張相');
+          return;
+        }
+        s.imgId = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        fb.setDoc(fb.doc(fb.db, 'trips', syncRoom, 'photos', s.imgId), { data: s.img })
+          .catch(() => showToast('相片上傳唔到，遲啲會再試'));
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // 對方影嘅相：喺雲端攞返落嚟
+    function syncFetchPhotos() {
+      allLocalStops().forEach(s => {
+        if (s.img || !s.imgId || syncPhotoFetching.has(s.imgId)) return;
+        const pid = s.imgId;
+        syncPhotoFetching.add(pid);
+        fb.getDoc(fb.doc(fb.db, 'trips', syncRoom, 'photos', pid)).then(snap => {
+          syncPhotoFetching.delete(pid);
+          const data = snap.exists() ? snap.data().data : '';
+          if (!isDataImg(data)) return;
+          let hit = false;
+          allLocalStops().forEach(x => { if (x.imgId === pid && !x.img) { x.img = data; hit = true; } });
+          if (!hit) return;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          if (!dragActive) renderTimeline();
+        }).catch(() => { syncPhotoFetching.delete(pid); });
+      });
+    }
+
+    function syncSchedulePush() {
+      if (!syncRoom) return;
+      clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(syncPush, 500);
+    }
+
+    function syncPush() {
+      if (!fb || !syncRoom || !syncBase || !syncUnsub) return;
+      syncUploadPhotos();
+      const local = localUnits();
+      const upd = {};
+      let n = 0;
+      Object.keys(local).forEach(k => {
+        if (stableStr(local[k]) !== syncBase[k]) { upd[unitField(k)] = local[k]; n++; }
+      });
+      if (!n) return;
+      upd.updatedAt = fb.serverTimestamp();
+      fb.updateDoc(syncDocRef(), upd).catch(err => {
+        setSyncStatus('error', '上傳唔到（' + (err && err.code || '未知原因') + '）');
+      });
+    }
+
+    // 三方合併：以「上次見到嘅雲端版本」做基準，逐個單位（每日 / 許願池 / 標題）比較
+    function syncApplySnapshot(data) {
+      if (dragActive) { syncPendingSnap = data; return; }
+      syncPendingSnap = null;
+      const remote = cloudUnits(data);
+      const local = localUnits();
+      const rs = {};
+      const take = {};
+      let nTake = 0;
+      Object.keys(remote).forEach(k => {
+        rs[k] = stableStr(remote[k]);
+        const ls = local[k] !== undefined ? stableStr(local[k]) : null;
+        if (ls === rs[k]) return;
+        const b = syncBase ? syncBase[k] : undefined;
+        if (b !== undefined && rs[k] === b) return; // 只有我改過，等陣上傳
+        take[k] = remote[k];
+        nTake++;
+      });
+      const firstSync = !syncBase;
+      syncBase = rs;
+      saveSyncBase();
+
+      if (nTake) {
+        const photos = {};
+        allLocalStops().forEach(s => { if (s.imgId && isDataImg(s.img)) photos[s.imgId] = s.img; });
+        const toLocal = s => {
+          const o = { ...s };
+          if (!o.img && o.imgId && photos[o.imgId]) o.img = photos[o.imgId];
+          return o;
+        };
+        if (take.title !== undefined) state.title = take.title;
+        if (take.subtitle !== undefined) state.subtitle = take.subtitle;
+        if (take.wishlist) state.wishlist = take.wishlist.map(toLocal);
+        const byId = {};
+        state.days.forEach(d => { byId[d.id] = d; });
+        const activeId = state.days[activeDayIdx] && state.days[activeDayIdx].id;
+        const order = (take.dayOrder && take.dayOrder.length) ? take.dayOrder : state.days.map(d => d.id);
+        const days = [];
+        order.forEach(id => {
+          const r = take['day:' + id];
+          if (r) days.push({ ...r, stops: (r.stops || []).map(toLocal) });
+          else if (byId[id]) days.push(byId[id]);
+        });
+        if (days.length) state.days = days;
+        normalizeState(state);
+        const ai = state.days.findIndex(d => d.id === activeId);
+        activeDayIdx = ai >= 0 ? ai : Math.min(activeDayIdx, state.days.length - 1);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderHeader();
+        renderTimeline();
+        if (activeView === 'map') renderMapData(false);
+        showToast(firstSync ? '👫 已載入共用行程' : '👫 對方更新咗行程');
+      }
+      syncFetchPhotos();
+      syncSchedulePush();
+    }
+
+    function syncListen() {
+      if (syncUnsub) { syncUnsub(); syncUnsub = null; }
+      setSyncStatus('connecting');
+      syncUnsub = fb.onSnapshot(syncDocRef(), { includeMetadataChanges: true }, snap => {
+        if (!snap.exists()) {
+          if (!snap.metadata.fromCache) setSyncStatus('error', '搵唔到呢份共用行程，請停止同步再重新開始');
+          return;
+        }
+        syncApplySnapshot(snap.data());
+        if (snap.metadata.hasPendingWrites) setSyncStatus(navigator.onLine ? 'saving' : 'offline');
+        else setSyncStatus(snap.metadata.fromCache ? 'offline' : 'ok');
+      }, err => {
+        setSyncStatus('error', '連線唔到（' + (err && err.code || '未知原因') + '）');
+      });
+    }
+
+    function newRoomCode() {
+      const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+      const buf = new Uint8Array(24);
+      crypto.getRandomValues(buf);
+      return Array.from(buf, b => abc[b % abc.length]).join('');
+    }
+
+    function parseRoomCode(text) {
+      const t = String(text || '').trim();
+      const m = t.match(/[?&]room=([A-Za-z0-9]+)/);
+      const code = m ? m[1] : t;
+      return /^[A-Za-z0-9]{20,64}$/.test(code) ? code : '';
+    }
+
+    function inviteLink() {
+      return location.origin + location.pathname + '?room=' + syncRoom;
+    }
+
+    async function syncCreate() {
+      try {
+        setSyncStatus('connecting');
+        await syncLoadSdk();
+        syncRoom = newRoomCode();
+        syncBase = null;
+        syncUploadPhotos();
+        const u = localUnits();
+        const docData = { v: 1, title: u.title, subtitle: u.subtitle, wishlist: u.wishlist, dayOrder: u.dayOrder, days: {}, updatedAt: fb.serverTimestamp() };
+        u.dayOrder.forEach(id => { docData.days[id] = u['day:' + id]; });
+        await fb.setDoc(syncDocRef(), docData);
+        localStorage.setItem(SYNC_ROOM_KEY, syncRoom);
+        syncBase = {};
+        Object.keys(u).forEach(k => { syncBase[k] = stableStr(u[k]); });
+        saveSyncBase();
+        syncListen();
+        showToast('已開始同步，傳邀請連結俾另一半啦 💌');
+      } catch (err) {
+        syncRoom = '';
+        setSyncStatus('off', '開始唔到同步（' + (err && (err.code || err.message) || '未知原因') + '），請檢查網絡再試');
+      }
+    }
+
+    async function syncJoin(code) {
+      const prev = syncRoom;
+      try {
+        setSyncStatus('connecting');
+        await syncLoadSdk();
+        const snap = await fb.getDocFromServer(fb.doc(fb.db, 'trips', code));
+        if (!snap.exists()) throw new Error('搵唔到呢份行程，請核對邀請連結');
+        if (syncUnsub) { syncUnsub(); syncUnsub = null; }
+        syncRoom = code;
+        syncBase = null; // 加入＝全部用對方嗰份
+        localStorage.setItem(SYNC_ROOM_KEY, syncRoom);
+        saveSyncBase();
+        syncListen();
+      } catch (err) {
+        syncRoom = prev;
+        setSyncStatus(prev ? syncStatus : 'off', '加入唔到（' + (err && (err.code || err.message) || '未知原因') + '）');
+      }
+    }
+
+    function syncStop() {
+      if (syncUnsub) { syncUnsub(); syncUnsub = null; }
+      clearTimeout(syncPushTimer);
+      syncRoom = '';
+      syncBase = null;
+      localStorage.removeItem(SYNC_ROOM_KEY);
+      saveSyncBase();
+      setSyncStatus('off');
+    }
+
+    async function syncInit() {
+      renderSyncUI();
+      setInterval(() => { if (syncPendingSnap && !dragActive) syncApplySnapshot(syncPendingSnap); }, 400);
+      window.addEventListener('online', () => { if (syncRoom) syncSchedulePush(); });
+
+      const urlRoom = parseRoomCode(location.search);
+      if (new URLSearchParams(location.search).has('room')) {
+        history.replaceState(null, '', location.pathname);
+      }
+      if (urlRoom && urlRoom !== syncRoom) {
+        if (confirm('加入另一半分享嘅行程？\n\n呢部手機而家嘅行程會換成共用嗰份，之後兩邊改動會即時同步。')) {
+          await syncJoin(urlRoom);
+          return;
+        }
+      }
+      if (!syncRoom) return;
+      try {
+        syncBase = JSON.parse(localStorage.getItem(SYNC_BASE_KEY) || 'null');
+      } catch (e) { syncBase = null; }
+      try {
+        setSyncStatus('connecting');
+        await syncLoadSdk();
+        syncListen();
+      } catch (err) {
+        setSyncStatus('offline');
+      }
+    }
+
+    document.getElementById('sync-chip').addEventListener('click', () => switchView('settings'));
+    document.getElementById('btn-sync-create').addEventListener('click', () => {
+      if (!confirm('用呢部手機而家嘅行程開始同步？')) return;
+      syncCreate();
+    });
+    document.getElementById('btn-sync-join').addEventListener('click', () => {
+      const code = parseRoomCode(document.getElementById('input-sync-code').value);
+      if (!code) { showToast('請貼上完整嘅邀請連結'); return; }
+      if (!confirm('加入之後，呢部手機而家嘅行程會換成對方嗰份。確定？')) return;
+      document.getElementById('input-sync-code').value = '';
+      syncJoin(code);
+    });
+    document.getElementById('btn-sync-share').addEventListener('click', async () => {
+      const url = inviteLink();
+      if (navigator.share) {
+        try { await navigator.share({ title: state.title, text: '一齊改我哋嘅九州行程 💕', url }); } catch (e) {}
+      } else {
+        copyInviteLink();
+      }
+    });
+    function copyInviteLink() {
+      const url = inviteLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('已複製邀請連結 📋'), () => prompt('長按複製呢條連結：', url));
+      } else {
+        prompt('長按複製呢條連結：', url);
+      }
+    }
+    document.getElementById('btn-sync-copy').addEventListener('click', copyInviteLink);
+    document.getElementById('btn-sync-stop').addEventListener('click', () => {
+      if (!confirm('停止同步？\n\n呢部手機嘅行程會保留，但之後唔會再同對方互相更新。')) return;
+      syncStop();
+      showToast('已停止同步');
+    });
+
     applyAppearance();
     // 旅程期間打開，自動跳去今日
     if (todayDayIndex() >= 0) activeDayIdx = todayDayIndex();
     renderAll();
+    syncInit();
   </script>
 </body>
 </html>
