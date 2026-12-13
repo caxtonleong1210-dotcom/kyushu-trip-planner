@@ -901,6 +901,18 @@
       cursor: pointer;
     }
 
+    .module-chip { touch-action: none; -webkit-touch-callout: none; }
+    .chip-ghost {
+      position: fixed;
+      z-index: 300;
+      width: 88px;
+      pointer-events: none;
+      opacity: 0.92;
+      transform: rotate(-4deg) scale(1.05);
+      box-shadow: 0 12px 26px rgba(96, 62, 52, 0.3);
+    }
+    #timeline-list.drop-target .empty-day { border-color: var(--accent); background: #FFF0F5; color: var(--accent-dark); }
+
     .empty-day {
       text-align: center;
       color: var(--muted);
@@ -1041,7 +1053,7 @@
 
     <div class="toolbox-wrap" style="padding-left:0; padding-right:0;">
       <div class="toolbox-hint">
-        <span>🧸 或者撳一下積木，自己加一個行程：</span>
+        <span>🧸 撳一下積木加去最尾，或者拖落時間軸想放嘅位置：</span>
       </div>
       <div class="toolbox">
         <div class="module-chip sight" data-cat="sight">
@@ -1786,7 +1798,7 @@
     function beginDrag(e, onMove, onEnd) {
       e.preventDefault();
       const target = e.currentTarget;
-      let lastY = e.clientY;
+      let lastY = e.clientY, lastX = e.clientX;
       dragActive = true;
       try { target.setPointerCapture(e.pointerId); } catch (err) {}
       const topEdge = document.querySelector('.app-header').offsetHeight + 30;
@@ -1795,10 +1807,10 @@
         if (!dragActive) return;
         if (lastY > bottomEdge()) window.scrollBy(0, 9);
         else if (lastY < topEdge) window.scrollBy(0, -9);
-        onMove(lastY + window.scrollY);
+        onMove(lastY + window.scrollY, lastX, lastY);
         requestAnimationFrame(tick);
       };
-      const move = ev => { lastY = ev.clientY; onMove(lastY + window.scrollY); };
+      const move = ev => { lastY = ev.clientY; lastX = ev.clientX; onMove(lastY + window.scrollY, lastX, lastY); };
       const end = ev => {
         if (!dragActive) return;
         dragActive = false;
@@ -1911,11 +1923,47 @@
       });
     }
 
-    // 撳積木 = 加去當日最尾（時間自動接住上一個行程）
+    // 積木：撳一下 = 加去當日最尾；拖落時間軸 = 插入放手嗰個位置（手指同滑鼠都得）
     document.querySelectorAll('.module-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const len = state.days[activeDayIdx].stops.length;
-        openNewStopModal(chip.dataset.cat, len);
+      chip.addEventListener('pointerdown', e => {
+        const list = document.getElementById('timeline-list');
+        const cat = chip.dataset.cat;
+        const x0 = e.clientX, y0 = e.clientY;
+        let dragging = false, ghost = null, rows = [], mids = [], to = null;
+        const clearMarks = () => {
+          rows.forEach(r => r.classList.remove('drop-above', 'drop-below'));
+          list.classList.remove('drop-target');
+        };
+        beginDrag(e, (pageY, cx, cy) => {
+          if (!dragging) {
+            if (Math.abs(cx - x0) < 8 && Math.abs(cy - y0) < 8) return;
+            dragging = true;
+            rows = [...list.querySelectorAll('.timeline-row')];
+            mids = rows.map(r => {
+              const b = r.getBoundingClientRect();
+              return b.top + window.scrollY + b.height / 2;
+            });
+            ghost = chip.cloneNode(true);
+            ghost.classList.add('chip-ghost');
+            document.body.appendChild(ghost);
+          }
+          ghost.style.left = (cx - 44) + 'px';
+          ghost.style.top = (cy - 34) + 'px';
+          clearMarks();
+          const listTop = list.getBoundingClientRect().top + window.scrollY;
+          if (pageY < listTop - 20) { to = null; return; }
+          to = mids.filter(m => m < pageY).length;
+          if (!rows.length) list.classList.add('drop-target');
+          else if (to < rows.length) rows[to].classList.add('drop-above');
+          else rows[rows.length - 1].classList.add('drop-below');
+        }, cancelled => {
+          clearMarks();
+          if (ghost) ghost.remove();
+          if (cancelled) return;
+          if (!dragging) return openNewStopModal(cat, state.days[activeDayIdx].stops.length);
+          if (to === null) return showToast('拖落下面時間軸想放嘅位置先放手');
+          openNewStopModal(cat, to);
+        });
       });
     });
 
@@ -1950,7 +1998,12 @@
       document.getElementById('edit-id').value = '';
       document.getElementById('edit-insert-idx').value = insertIdx;
       document.getElementById('edit-cat').value = cat;
-      document.getElementById('edit-time').value = n ? toHHMM(Math.min(1380, roundUp5(stopEnd(day, n - 1) + 30))) : '10:00';
+      // 預設時間跟住插入位置：接住上一個行程；插喺最頂就排喺第一個行程之前
+      const newDur = DEFAULT_DUR[cat] || 60;
+      let newTime = '10:00';
+      if (n && insertIdx > 0) newTime = toHHMM(Math.min(1380, roundUp5(stopEnd(day, Math.min(insertIdx, n) - 1) + 15)));
+      else if (n) newTime = toHHMM(Math.max(0, toMin(day.stops[0].time) - newDur - 30));
+      document.getElementById('edit-time').value = newTime;
       setDurSelect(DEFAULT_DUR[cat] || 60);
       document.getElementById('btn-delete-stop').style.display = 'none';
       document.getElementById('modal-edit').dataset.pendingImg = '';
@@ -2053,8 +2106,17 @@
         const i = stops.findIndex(s => s.id === id);
         if (i >= 0) stops[i] = { ...stops[i], ...stopData };
       } else {
-        // 新行程按開始時間插入啱嘅位置
-        insertStopByTime(state.days[activeDayIdx], stopData);
+        // 新行程插入揀好嘅位置，後面時間唔夠就自動順延
+        const nDay = state.days[activeDayIdx];
+        const rawIdx = Number(document.getElementById('edit-insert-idx').value);
+        const at = Number.isInteger(rawIdx) ? Math.max(0, Math.min(rawIdx, nDay.stops.length)) : nDay.stops.length;
+        freezeDurs(nDay);
+        nDay.stops.splice(at, 0, stopData);
+        const pushed = cascadeFrom(nDay, at);
+        closeEditModal();
+        saveState(`已加入「${stopData.name}」${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
+        renderAll();
+        return;
       }
 
       closeEditModal();
