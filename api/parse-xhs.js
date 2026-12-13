@@ -4,11 +4,13 @@
 // 環境變數（喺 Vercel 專案 Settings → Environment Variables 設定）：
 //   GEMINI_API_KEY   必填。Google AI Studio 嘅 API Key，只存在後端，前端睇唔到。
 //   GEMINI_MODEL     選填。預設 gemini-4-hydrogen（快、支援圖片）。
+//   GEMINI_FALLBACK_MODEL 選填。主模型太忙（503）時用嘅後備，預設 gemini-3.5-flash-lite。
 //   APP_PASSCODE     選填。設定咗就要前端帶同一個通行碼，防止陌生人用你嘅額度。
 //   ALLOWED_ORIGINS  選填。逗號分隔嘅額外允許來源（例如 GitHub Pages 網址）。
 
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const DEFAULT_MODEL = 'gemini-4-hydrogen';
+const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const MAX_IMAGES = 3;
 const MAX_IMAGE_B64 = 1_600_000; // 每張約 1.2 MB
 const MAX_TEXT = 2000;
@@ -172,8 +174,10 @@ module.exports = async function handler(req, res) {
     `【截圖】共 ${images.length} 張，見附圖。請按規則輸出 JSON。`
   ].join('\n');
 
+  const primary = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const fallback = process.env.GEMINI_FALLBACK_MODEL || FALLBACK_MODEL;
   const payload = {
-    model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+    model: primary,
     system_instruction: SYSTEM_INSTRUCTION,
     input: [
       { type: 'text', text: prompt },
@@ -184,17 +188,28 @@ module.exports = async function handler(req, res) {
     store: false
   };
 
+  // Gemini 間中會回 503（需求過高）：同一個模型重試一次，再唔得就轉後備模型
+  const attempts = [primary, primary, fallback];
+  const deadline = Date.now() + 55000;
   let upstream, data;
-  try {
-    upstream = await fetch(GEMINI_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(55000)
-    });
-    data = await upstream.json().catch(() => null);
-  } catch (e) {
-    return send(res, 504, { error: 'AI 回應太慢或者連唔到，請再試一次' });
+  for (let i = 0; i < attempts.length; i++) {
+    const left = deadline - Date.now();
+    if (left < 3000) break;
+    if (i > 0) await new Promise(r => setTimeout(r, 1200));
+    try {
+      upstream = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({ ...payload, model: attempts[i] }),
+        signal: AbortSignal.timeout(left)
+      });
+      data = await upstream.json().catch(() => null);
+    } catch (e) {
+      if (!upstream) return send(res, 504, { error: 'AI 回應太慢或者連唔到，請再試一次' });
+      break;
+    }
+    if (upstream.ok || ![500, 502, 503, 529].includes(upstream.status)) break;
+    console.error('Gemini busy', upstream.status, attempts[i]);
   }
 
   if (!upstream.ok) {
@@ -203,6 +218,7 @@ module.exports = async function handler(req, res) {
     if (upstream.status === 429) return send(res, 429, { error: 'AI 額度用晒或者太多人用，等一陣再試' });
     if (upstream.status === 400 || upstream.status === 404) return send(res, 502, { error: 'AI 設定有問題（模型名或者請求格式），請通知管理員睇後端 log' });
     if (upstream.status === 401 || upstream.status === 403) return send(res, 502, { error: 'AI API Key 無效，請通知管理員' });
+    if (upstream.status === 503 || upstream.status === 529) return send(res, 503, { error: 'AI 而家太多人用，等一兩分鐘再試' });
     return send(res, 502, { error: 'AI 暫時出錯，請再試一次' });
   }
 
