@@ -2434,7 +2434,7 @@
     // ===== 📸 小紅書截圖 AI 匯入 =====
     // 截圖經後端 /api/parse-xhs 交俾 Gemini 分析（API Key 只放喺後端環境變數）。
     // 網站如果放喺 GitHub Pages（冇後端），要喺 XHS_REMOTE_API 填返後端嘅完整網址。
-    const XHS_REMOTE_API = '';
+    const XHS_REMOTE_API = 'https://kyushu-trip-planner-iota.vercel.app/api/parse-xhs';
     const XHS_API_URL = location.hostname.endsWith('github.io') ? XHS_REMOTE_API : '/api/parse-xhs';
     const PASSCODE_KEY = 'kyushu_ai_passcode';
     const XHS_MAX_IMAGES = 3;
