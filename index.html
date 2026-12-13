@@ -940,6 +940,9 @@
       background: var(--accent-soft, #FFF0F5);
     }
 
+    .day-weather { margin: 6px 0 0 !important; font-size: 12px; color: #7A5C52 !important; font-weight: 700; line-height: 1.5; }
+    .leg-dark { flex: 1 0 100%; color: #5642B8; font-weight: 700; }
+
     /* ===== 每日交通方式 ===== */
     .mode-toggle {
       flex: 1 0 100%;
@@ -1194,6 +1197,7 @@
       <div class="day-banner-info">
         <h2 id="day-heading">Day 1 · 1月3日</h2>
         <p id="day-summary">當日總車程計算中...</p>
+        <p id="day-weather" class="day-weather"></p>
       </div>
       <button class="btn-pill btn-primary" id="btn-open-gmaps">🧭 Google Maps 導航</button>
       <div class="mode-toggle" id="mode-toggle">
@@ -1878,6 +1882,8 @@
               : `共 ${day.stops.length} 個行程點 · 預計總車程 ${formatDrive(totalKm, totalMins)}`)
           : `共 ${day.stops.length} 個行程點 · 撳上面積木即可加入新行程`;
       document.querySelectorAll('#mode-toggle [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+      renderWeather(day);
+      const tripDate = dayDate(day);
       document.getElementById('btn-open-gmaps').textContent = mode === 'transit' ? '🧭 Google Maps 搭車路線' : '🧭 Google Maps 導航';
 
       // 背景攞實際自駕路線，攞到就更新距離同時間
@@ -1941,6 +1947,14 @@
               : leg.kind === 'transit'
                 ? `🚇 電車／巴士約 ${formatMins(leg.mins)}（估算）`
                 : `🚗 車程 ${formatMins(leg.mins)} · ${leg.km.toFixed(1)} km${leg.real ? '' : '（估算）'}`;
+          // 自駕日：計劃到達時間喺日落之後就提醒（1 月九州大約 17:30 天黑）
+          let darkHtml = '';
+          if (leg.kind === 'drive' && leg.km >= 5 && tripDate && hasPos(next)) {
+            const sunset = sunTimes(tripDate, next.lat, next.lng).set;
+            if (toMin(next.time) > sunset + 10) {
+              darkHtml = `<span class="leg-dark">🌙 天黑後先到（日落 ${toHHMM(sunset)}），山路要小心</span>`;
+            }
+          }
           // 空檔越少，兩個模塊越貼近
           const gapPx = Math.min(170, 46 + Math.round(Math.max(0, slack) * 0.55));
           html += `
@@ -1948,6 +1962,7 @@
               <div class="leg-line-col"><div class="time-line"></div></div>
               <div class="leg-box ${slack < 0 ? 'warn' : ''}">
                 <span class="leg-stats">${legText}</span>
+                ${darkHtml}
                 ${slack >= 10 ? `<span class="leg-slack">☕ 空檔 ${formatMins(slack)}</span>` : ''}
                 ${slack < 0 ? `<span class="leg-warn">⚠️ 時間唔夠，差 ${formatMins(-slack)}</span>
                   <button class="leg-fix-btn" data-fix="${idx}">🪄 自動順延後面行程</button>` : ''}
@@ -2954,6 +2969,64 @@
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       return state.days.findIndex(d => { const dt = dayDate(d); return dt && dt.getTime() === today; });
     }
+    // ===== 🌤️ 天氣同日出日落 =====
+    // 日出日落用天文公式喺手機度計（唔使上網，誤差約 2 分鐘）；天氣預報用免費嘅 Open-Meteo。
+    function sunTimes(date, lat, lng) {
+      const rad = Math.PI / 180;
+      const n = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 86400000);
+      const g = 2 * Math.PI / 365 * (n + 0.5);
+      const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+      const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) +
+        0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+      const cosH = Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl);
+      const ha = Math.acos(Math.max(-1, Math.min(1, cosH))) / rad;
+      const noon = 720 - 4 * lng - eqt + 540; // 日本時間（UTC+9）嘅分鐘
+      return { rise: Math.round(noon - 4 * ha), set: Math.round(noon + 4 * ha) };
+    }
+
+    const WMO = [
+      [[0], '☀️', '天晴'], [[1, 2], '🌤️', '大致天晴'], [[3], '☁️', '多雲'], [[45, 48], '🌫️', '有霧'],
+      [[51, 53, 55, 56, 57], '🌦️', '毛毛雨'], [[61, 63, 65, 66, 67], '🌧️', '落雨'], [[71, 73, 75, 77], '🌨️', '落雪'],
+      [[80, 81, 82], '🌧️', '驟雨'], [[85, 86], '🌨️', '驟雪'], [[95, 96, 99], '⛈️', '雷暴']
+    ];
+    const weatherCache = {}; // key -> { at, text } | { at, none:true }
+    let weatherToken = 0;
+
+    function renderWeather(day) {
+      const el = document.getElementById('day-weather');
+      const date = dayDate(day);
+      const pos = [...day.stops].reverse().find(hasPos);
+      if (!date || !pos) { el.textContent = ''; return; }
+      const sun = sunTimes(date, pos.lat, pos.lng);
+      const sunText = `🌅 日出 ${toHHMM(sun.rise)} · 🌇 日落 ${toHHMM(sun.set)}`;
+      const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const key = `${iso}|${pos.lat.toFixed(2)},${pos.lng.toFixed(2)}`;
+      const show = w => { el.textContent = (w ? w + ' · ' : '') + sunText; };
+      const hit = weatherCache[key];
+      if (hit && Date.now() - hit.at < 3 * 3600 * 1000) return show(hit.text);
+
+      show('🌤️ 天氣載入中');
+      const token = ++weatherToken;
+      const url = 'https://api.open-meteo.com/v1/forecast?daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum' +
+        `&timezone=Asia%2FTokyo&latitude=${pos.lat}&longitude=${pos.lng}&start_date=${iso}&end_date=${iso}`;
+      fetchWithTimeout(url, 10000).then(r => r.json()).then(d => {
+        let text;
+        if (d && d.daily && d.daily.weather_code && d.daily.weather_code.length) {
+          const code = d.daily.weather_code[0];
+          const w = WMO.find(x => x[0].includes(code)) || [[], '🌤️', ''];
+          const snow = Number(d.daily.snowfall_sum[0]) || 0;
+          text = `${w[1]} ${w[2]} ${Math.round(d.daily.temperature_2m_max[0])}°/${Math.round(d.daily.temperature_2m_min[0])}°` +
+            ` · ☔ 降雨 ${d.daily.precipitation_probability_max[0] ?? '?'}%` +
+            (snow > 0 ? ` · ❄️ 可能落雪 ${snow.toFixed(1)} cm，留意路面` : '');
+        } else {
+          // 太遠嘅日子未有預報（Open-Meteo 大約提供未來兩星期）
+          text = '🌤️ 天氣預報未出（出發前約兩星期先有）';
+        }
+        weatherCache[key] = { at: Date.now(), text };
+        if (token === weatherToken) show(text);
+      }).catch(() => { if (token === weatherToken) show('🌤️ 天氣暫時攞唔到'); });
+    }
+
     function renderCountdown() {
       const el = document.getElementById('trip-countdown');
       const first = dayDate(state.days[0]), last = dayDate(state.days[state.days.length - 1]);
