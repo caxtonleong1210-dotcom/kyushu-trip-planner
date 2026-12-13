@@ -3473,7 +3473,12 @@
     // ===== 👫 雙人即時同步（Firebase Firestore）=====
     // 雲端文件 trips/{同步碼}：title / subtitle / wishlist / dayOrder / days.{dayId}
     // 相片（base64）另外存 trips/{同步碼}/photos/{imgId}，避免主文件過大
-    const FIREBASE_CONFIG = null;
+    const FIREBASE_CONFIG = { // 網頁用嘅公開設定（唔係密碼）；存取權限由 Firestore 規則控制
+      apiKey: 'AIzaSyDl1jGFtfHIq9Nid8JLBH_7CplYqewmSBg',
+      authDomain: 'kyushu-trip-4ef20e.firebaseapp.com',
+      projectId: 'kyushu-trip-4ef20e',
+      appId: '1:1044855379717:web:7487b1b1ef79f52b03496c'
+    };
     const FB_SDK = 'https://www.gstatic.com/firebasejs/12.9.0/';
     const SYNC_ROOM_KEY = 'kyushu_sync_room';
     const SYNC_BASE_KEY = 'kyushu_sync_base';
