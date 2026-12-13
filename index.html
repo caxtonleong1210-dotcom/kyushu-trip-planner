@@ -54,7 +54,7 @@
       padding: 0;
       font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(#F3DFD6 1px, transparent 1px);
+      background-image: radial-gradient(var(--dot, #F3DFD6) 1px, transparent 1px);
       background-size: 20px 20px;
       color: var(--ink);
       min-height: 100vh;
@@ -162,10 +162,10 @@
     }
 
     .day-tab.active {
-      background: linear-gradient(135deg, #FF9EBB, #F48FB1);
-      border-color: #F48FB1;
+      background: linear-gradient(135deg, var(--accent-light, #FF9EBB), var(--accent));
+      border-color: var(--accent);
       color: #FFF;
-      box-shadow: 0 4px 12px rgba(244, 143, 177, 0.35);
+      box-shadow: 0 4px 12px rgba(96, 62, 52, 0.18);
     }
 
     .day-tab.active .d-num {
@@ -901,6 +901,123 @@
       cursor: pointer;
     }
 
+    /* ===== 外觀：背景相、主題色 ===== */
+    #bg-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-size: cover;
+      background-position: center;
+    }
+    body.has-bg-photo { background: transparent; }
+    .app-header { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+    .nav-btn.active { background: var(--accent-soft, #FFF0F5); }
+    .pick-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .theme-chip {
+      border: 2px solid var(--border);
+      background: #FFF;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .theme-chip.on { border-color: var(--c, var(--accent)); background: var(--accent-soft, #FFF0F5); box-shadow: 0 0 0 2px var(--c, var(--accent)) inset; }
+
+    .trip-countdown {
+      display: inline-block;
+      margin-top: 6px;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft, #FFF0F5);
+    }
+
+    /* ===== 每日交通方式 ===== */
+    .mode-toggle {
+      flex: 1 0 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .mode-toggle button {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-toggle button.on { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .leg-suggest-btn.transit { border-color: #BAE6FD; background: #F0F9FF; color: #0369A1; }
+
+    /* ===== 模塊頂部移動掣 ===== */
+    .card-move { display: flex; gap: 4px; flex-wrap: nowrap; }
+    .mini-pill {
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      color: #7A5C52;
+      border-radius: 999px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .mini-pill.drag-btn { border-style: dashed; background: #FFF9F5; cursor: grab; }
+    .card-btn.near-btn { background: #FFF7E6; border-color: #FFD394; color: #A85B06; }
+
+    /* ===== 搵附近 ===== */
+    .near-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .near-chip {
+      border: 1.5px solid var(--border);
+      background: #FFFDFB;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 2px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .near-chip.on { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .near-gmaps {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #F0F9FF;
+      border: 1.5px solid #BAE6FD;
+      color: #0369A1;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .near-hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 6px 0 10px; }
+    .near-item { border-top: 1px dashed var(--border); padding: 10px 0; }
+    .near-text strong { display: block; font-size: 14px; }
+    .near-jp, .near-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .near-btns { display: flex; gap: 6px; margin-top: 7px; }
+    .near-btns .card-btn { flex: 1; text-decoration: none; }
+
     .module-chip { touch-action: none; -webkit-touch-callout: none; }
     .chip-ghost {
       position: fixed;
@@ -1029,6 +1146,7 @@
 </head>
 <body>
 
+  <div id="bg-layer"></div>
   <div id="toast" class="toast">已儲存行程 ✨</div>
 
   <!-- Sticky Header -->
@@ -1040,6 +1158,7 @@
       </div>
       <button class="btn-pill" id="btn-edit-title">✏️ 改標題</button>
     </div>
+    <button class="trip-countdown" id="trip-countdown" style="display:none;"></button>
 
     <div class="day-tabs" id="day-tabs"></div>
   </header>
@@ -1077,6 +1196,11 @@
         <p id="day-summary">當日總車程計算中...</p>
       </div>
       <button class="btn-pill btn-primary" id="btn-open-gmaps">🧭 Google Maps 導航</button>
+      <div class="mode-toggle" id="mode-toggle">
+        <span>呢日點樣行：</span>
+        <button data-mode="drive">🚗 自駕</button>
+        <button data-mode="transit">🚇 電車／行路</button>
+      </div>
     </div>
 
     <div id="timeline-list"></div>
@@ -1104,6 +1228,40 @@
 
   <!-- VIEW 3: SETTINGS / API / BACKUP -->
   <section id="view-settings" class="view-section">
+    <div class="settings-card">
+      <h3>🎨 外觀設定</h3>
+      <p>揀你鍾意嘅顏色同背景。呢啲設定只會存喺呢部手機。</p>
+      <div class="form-group">
+        <label>主題色</label>
+        <div class="pick-row" id="theme-picker"></div>
+      </div>
+      <div class="form-group">
+        <label>底紋</label>
+        <div class="pick-row" id="pattern-picker">
+          <button class="theme-chip" data-pattern="dots">🔘 格點紙</button>
+          <button class="theme-chip" data-pattern="plain">⬜ 純色</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>背景相（揀一張你哋嘅合照或者風景相）</label>
+        <label class="xhs-pick">
+          🖼️ 撳呢度揀背景相
+          <input type="file" id="input-bg-photo" accept="image/*" style="display:none;" />
+        </label>
+      </div>
+      <div id="bg-photo-controls" style="display:none;">
+        <div class="form-group">
+          <label>背景相清晰度（越清，字越難睇）</label>
+          <div class="pick-row" id="dim-picker">
+            <button class="theme-chip" data-dim="soft">☁️ 淡</button>
+            <button class="theme-chip" data-dim="mid">🌤️ 中</button>
+            <button class="theme-chip" data-dim="clear">☀️ 清</button>
+          </div>
+        </div>
+        <button class="btn-pill" id="btn-remove-bg" style="color:#B91C1C; border-color:#FECACA;">🗑️ 移除背景相</button>
+      </div>
+    </div>
+
     <div class="settings-card">
       <h3>🔑 地圖 API 設定（預留升級位）</h3>
       <p>而家已經內建免費 3D 地圖圖層可以直接喺 Safari 睇到。如果你之後有 <strong>MapTiler</strong> 或 <strong>Mapbox</strong> API Key，貼落下面即可升級成超清 3D 向量建築地圖！</p>
@@ -1269,6 +1427,19 @@
     </div>
   </div>
 
+  <!-- Nearby Search Modal -->
+  <div class="modal-backdrop" id="modal-nearby">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="nearby-title">🔍 搵附近</h3>
+        <button class="btn-pill" id="btn-close-nearby">✕ 關閉</button>
+      </div>
+      <div class="near-cats" id="nearby-cats"></div>
+      <a class="near-gmaps" id="nearby-gmaps" target="_blank" rel="noopener" style="display:none;"></a>
+      <div id="nearby-list"></div>
+    </div>
+  </div>
+
   <!-- Edit Title Modal -->
   <div class="modal-backdrop" id="modal-title">
     <div class="modal-sheet">
@@ -1412,10 +1583,18 @@
       return normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
     }
 
-    // 舊版資料冇許願池，補返
+    // 舊版資料冇許願池同每日交通方式，補返
+    // Day 1–2 留喺福岡市區未取車，預設電車／行路；其餘預設自駕
     function normalizeState(s) {
       if (!Array.isArray(s.wishlist)) s.wishlist = [];
+      (s.days || []).forEach(d => {
+        if (d.mode !== 'drive' && d.mode !== 'transit') d.mode = (d.id === 'd1' || d.id === 'd2') ? 'transit' : 'drive';
+      });
       return s;
+    }
+
+    function dayMode(day) {
+      return day && day.mode === 'transit' ? 'transit' : 'drive';
     }
 
     function saveState(msg = '已自動儲存 ✨') {
@@ -1462,9 +1641,12 @@
 
     function hasPos(s) { return !!(s && s.lat && s.lng); }
 
-    function legKey(a, b) {
-      return [a.lat, a.lng, b.lat, b.lng].map(n => Number(n).toFixed(4)).join(',');
+    function legKey(a, b, walk) {
+      return (walk ? 'w:' : '') + [a.lat, a.lng, b.lat, b.lng].map(n => Number(n).toFixed(4)).join(',');
     }
+
+    // 電車／行路日：呢個距離以內當行路（有實際行路路線），再遠就當搭車
+    const WALK_MAX_KM = 1.6;
 
     function fetchWithTimeout(url, ms, opts = {}) {
       const ctl = new AbortController();
@@ -1473,32 +1655,49 @@
     }
 
     // 有實際路線就用實際數字，未有就用直線估算
-    function legInfo(a, b) {
-      if (!hasPos(a) || !hasPos(b)) return { km: null, mins: null, real: false };
+    // kind: drive 自駕 / walk 行路 / transit 電車巴士（冇免費班次資料，只能估算）
+    function legInfo(a, b, mode = 'drive') {
+      const transit = mode === 'transit';
+      if (!hasPos(a) || !hasPos(b)) return { km: null, mins: null, real: false, kind: transit ? 'transit' : 'drive' };
+      const est = haversineKm(a.lat, a.lng, b.lat, b.lng);
+      if (transit) {
+        if (est <= WALK_MAX_KM) {
+          const hit = routeCache[legKey(a, b, true)];
+          if (hit) return { km: hit.km, mins: hit.mins, real: true, line: hit.g, kind: 'walk' };
+          return { km: est, mins: est * 13, real: false, kind: 'walk' };
+        }
+        return { km: est, mins: 12 + (est / 30) * 60, real: false, kind: 'transit' };
+      }
       const hit = routeCache[legKey(a, b)];
-      if (hit) return { km: hit.km, mins: hit.mins, real: true, line: hit.g };
-      const km = haversineKm(a.lat, a.lng, b.lat, b.lng);
-      return { km, mins: (km / 58) * 60, real: false };
+      if (hit) return { km: hit.km, mins: hit.mins, real: true, line: hit.g, kind: 'drive' };
+      return { km: est, mins: (est / 58) * 60, real: false, kind: 'drive' };
     }
 
-    function needsRouteFetch(a, b) {
+    function needsRouteFetch(a, b, mode = 'drive') {
       if (!hasPos(a) || !hasPos(b)) return false;
-      const key = legKey(a, b);
-      return !routeCache[key] && !routeFailed[key] && haversineKm(a.lat, a.lng, b.lat, b.lng) >= 0.2;
+      const est = haversineKm(a.lat, a.lng, b.lat, b.lng);
+      if (est < 0.2) return false;
+      if (mode === 'transit' && est > WALK_MAX_KM) return false;
+      const key = legKey(a, b, mode === 'transit');
+      return !routeCache[key] && !routeFailed[key];
     }
 
     // 逐段排隊攞路線（避免同時打太多 request），回傳有冇新資料
     function loadLegs(pairs) {
-      const todo = pairs.filter(([a, b]) => needsRouteFetch(a, b));
+      const todo = pairs.filter(([a, b, mode]) => needsRouteFetch(a, b, mode));
       if (!todo.length) return Promise.resolve(false);
       const job = routeQueue.then(async () => {
         let changed = false;
-        for (const [a, b] of todo) {
-          const key = legKey(a, b);
+        for (const [a, b, mode] of todo) {
+          const walk = mode === 'transit';
+          const key = legKey(a, b, walk);
           if (routeCache[key]) { changed = true; continue; }
           if (routeFailed[key]) continue;
           try {
-            const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=polyline`;
+            const base = walk
+              ? 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/'
+              : 'https://router.project-osrm.org/route/v1/driving/';
+            const url = `${base}${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=polyline`;
             const res = await fetchWithTimeout(url, 12000);
             const data = await res.json();
             const r = data.routes && data.routes[0];
@@ -1544,9 +1743,10 @@
       tabs.innerHTML = state.days.map((d, idx) => `
         <button class="day-tab ${idx === activeDayIdx ? 'active' : ''}" data-idx="${idx}">
           <span class="d-num">Day ${idx + 1}</span>
-          <span class="d-date">${d.date}</span>
+          <span class="d-date">${escapeHtml(d.date)} ${dayMode(d) === 'transit' ? '🚇' : '🚗'}</span>
         </button>
       `).join('');
+      renderCountdown();
 
       tabs.querySelectorAll('.day-tab').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1585,8 +1785,8 @@
     const roundUp5 = m => Math.ceil(m / 5) * 5;
 
     // 兩點之間要預留嘅車程（分鐘，向上取 5 分鐘）
-    function travelMins(a, b) {
-      const info = legInfo(a, b);
+    function travelMins(a, b, mode) {
+      const info = legInfo(a, b, mode);
       if (info.km === null || info.km < 0.2) return 0;
       return roundUp5(info.mins);
     }
@@ -1598,7 +1798,7 @@
       let d = DEFAULT_DUR[s.cat] || 60;
       const next = day.stops[i + 1];
       if (next) {
-        const room = toMin(next.time) - toMin(s.time) - travelMins(s, next);
+        const room = toMin(next.time) - toMin(s.time) - travelMins(s, next, dayMode(day));
         if (room < d) d = Math.max(MIN_DUR, Math.floor(room / 5) * 5);
       }
       return d;
@@ -1618,7 +1818,7 @@
     function cascadeFrom(day, i) {
       let moved = 0;
       for (let j = Math.max(1, i + 1); j < day.stops.length; j++) {
-        const minStart = stopEnd(day, j - 1) + travelMins(day.stops[j - 1], day.stops[j]);
+        const minStart = stopEnd(day, j - 1) + travelMins(day.stops[j - 1], day.stops[j], dayMode(day));
         if (toMin(day.stops[j].time) >= minStart) break;
         day.stops[j].time = toHHMM(Math.min(1435, roundUp5(minStart)));
         moved++;
@@ -1635,7 +1835,7 @@
       day.stops.splice(to, 0, s);
       s.time = to === 0
         ? toHHMM(firstStart)
-        : toHHMM(Math.min(1435, roundUp5(stopEnd(day, to - 1) + travelMins(day.stops[to - 1], s))));
+        : toHHMM(Math.min(1435, roundUp5(stopEnd(day, to - 1) + travelMins(day.stops[to - 1], s, dayMode(day)))));
       const pushed = cascadeFrom(day, to);
       saveState(`「${s.name}」改為 ${s.time} 開始${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
       renderAll();
@@ -1646,7 +1846,7 @@
       const n = day.stops.length;
       if (n) {
         freezeDurs(day);
-        stop.time = toHHMM(Math.min(1435, roundUp5(stopEnd(day, n - 1) + travelMins(day.stops[n - 1], stop))));
+        stop.time = toHHMM(Math.min(1435, roundUp5(stopEnd(day, n - 1) + travelMins(day.stops[n - 1], stop, dayMode(day)))));
       }
       day.stops.push(stop);
     }
@@ -1665,15 +1865,20 @@
 
       let totalKm = 0, totalMins = 0;
       const dayPairs = [];
+      const mode = dayMode(day);
       for (let i = 0; i < day.stops.length - 1; i++) {
-        const info = legInfo(day.stops[i], day.stops[i+1]);
-        dayPairs.push([day.stops[i], day.stops[i+1]]);
+        const info = legInfo(day.stops[i], day.stops[i+1], mode);
+        dayPairs.push([day.stops[i], day.stops[i+1], mode]);
         if (info.km && info.km >= 0.2) { totalKm += info.km; totalMins += info.mins; }
       }
       document.getElementById('day-summary').textContent =
         day.stops.length > 1
-          ? `共 ${day.stops.length} 個行程點 · 預計總車程 ${formatDrive(totalKm, totalMins)}`
+          ? (mode === 'transit'
+              ? `共 ${day.stops.length} 個行程點 · 交通時間約 ${formatMins(Math.max(5, totalMins))}（電車為估算）`
+              : `共 ${day.stops.length} 個行程點 · 預計總車程 ${formatDrive(totalKm, totalMins)}`)
           : `共 ${day.stops.length} 個行程點 · 撳上面積木即可加入新行程`;
+      document.querySelectorAll('#mode-toggle [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+      document.getElementById('btn-open-gmaps').textContent = mode === 'transit' ? '🧭 Google Maps 搭車路線' : '🧭 Google Maps 導航';
 
       // 背景攞實際自駕路線，攞到就更新距離同時間
       const renderedDay = activeDayIdx;
@@ -1700,7 +1905,11 @@
             <div class="stop-card ${s.cat}" style="min-height:${Math.round(dur * PX_PER_MIN)}px">
               <div class="card-top">
                 <span class="cat-tag ${s.cat}">${meta.label}</span>
-                <button class="drag-btn" data-drag="${idx}">☰ 拖住移動</button>
+                <div class="card-move">
+                  ${idx > 0 ? `<button class="mini-pill" data-move="up" data-idx="${idx}">⬆️ 上移</button>` : ''}
+                  ${idx < day.stops.length - 1 ? `<button class="mini-pill" data-move="down" data-idx="${idx}">⬇️ 下移</button>` : ''}
+                  <button class="mini-pill drag-btn" data-drag="${idx}">☰ 拖動</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="card-text">
@@ -1712,8 +1921,7 @@
               <div class="card-actions">
                 <button class="card-btn edit-btn" data-action="edit" data-id="${s.id}">✏️ 編輯</button>
                 <button class="card-btn map-btn" data-action="focus-map" data-id="${s.id}">📍 地圖</button>
-                ${idx > 0 ? `<button class="card-btn" data-move="up" data-idx="${idx}">⬆️ 上移</button>` : ''}
-                ${idx < day.stops.length - 1 ? `<button class="card-btn" data-move="down" data-idx="${idx}">⬇️ 下移</button>` : ''}
+                <button class="card-btn near-btn" data-action="nearby" data-id="${s.id}">🔍 搵附近</button>
               </div>
               <button class="stretch-handle" data-stretch="${idx}">↕ 停留 <span data-dur>${formatMins(dur)}</span> · 拖呢度拉長／縮短</button>
             </div>
@@ -1722,13 +1930,17 @@
 
         if (idx < day.stops.length - 1) {
           const next = day.stops[idx + 1];
-          const leg = legInfo(s, next);
-          const travel = travelMins(s, next);
+          const leg = legInfo(s, next, mode);
+          const travel = travelMins(s, next, dayMode(day));
           const gap = toMin(next.time) - end;
           const slack = gap - travel;
           const legText = (leg.km === null || leg.km < 0.2)
             ? '🚶 同區，行路就到'
-            : `🚗 車程 ${formatMins(leg.mins)} · ${leg.km.toFixed(1)} km${leg.real ? '' : '（估算）'}`;
+            : leg.kind === 'walk'
+              ? `🚶 行路 ${formatMins(leg.mins)} · ${leg.km.toFixed(1)} km${leg.real ? '' : '（估算）'}`
+              : leg.kind === 'transit'
+                ? `🚇 電車／巴士約 ${formatMins(leg.mins)}（估算）`
+                : `🚗 車程 ${formatMins(leg.mins)} · ${leg.km.toFixed(1)} km${leg.real ? '' : '（估算）'}`;
           // 空檔越少，兩個模塊越貼近
           const gapPx = Math.min(170, 46 + Math.round(Math.max(0, slack) * 0.55));
           html += `
@@ -1739,6 +1951,7 @@
                 ${slack >= 10 ? `<span class="leg-slack">☕ 空檔 ${formatMins(slack)}</span>` : ''}
                 ${slack < 0 ? `<span class="leg-warn">⚠️ 時間唔夠，差 ${formatMins(-slack)}</span>
                   <button class="leg-fix-btn" data-fix="${idx}">🪄 自動順延後面行程</button>` : ''}
+                ${leg.kind === 'transit' && leg.km >= 0.2 ? `<button class="leg-suggest-btn transit" data-transit="${idx}">🕐 查實際班次</button>` : ''}
                 <button class="leg-suggest-btn" data-suggest-idx="${idx + 1}">✨ 順路景點</button>
               </div>
             </div>
@@ -1852,6 +2065,19 @@
 
       list.querySelectorAll('[data-suggest-idx]').forEach(btn => {
         btn.addEventListener('click', () => openSuggestModal(Number(btn.dataset.suggestIdx)));
+      });
+
+      list.querySelectorAll('[data-action="nearby"]').forEach(btn => {
+        btn.addEventListener('click', () => openNearbyModal(btn.dataset.id));
+      });
+
+      // 電車日：開 Google Maps 查呢一段嘅實際班次
+      list.querySelectorAll('[data-transit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.transit);
+          const a = day.stops[i], b = day.stops[i + 1];
+          window.open(`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=transit`, '_blank');
+        });
       });
 
       list.querySelectorAll('[data-fix]').forEach(btn => {
@@ -2189,7 +2415,7 @@
           // 時間自動接住上一站 + 車程，後面唔夠時間就順延
           freezeDurs(sDay);
           const prevIdx = currentSuggestInsertIdx - 1;
-          newStop.time = toHHMM(Math.min(1435, roundUp5(stopEnd(sDay, prevIdx) + travelMins(sDay.stops[prevIdx], newStop))));
+          newStop.time = toHHMM(Math.min(1435, roundUp5(stopEnd(sDay, prevIdx) + travelMins(sDay.stops[prevIdx], newStop, dayMode(sDay)))));
           sDay.stops.splice(currentSuggestInsertIdx, 0, newStop);
           const pushed = cascadeFrom(sDay, currentSuggestInsertIdx);
           document.getElementById('modal-suggest').classList.remove('open');
@@ -2472,9 +2698,276 @@
       const origin = `${stops[0].lat},${stops[0].lng}`;
       const dest = `${stops[stops.length - 1].lat},${stops[stops.length - 1].lng}`;
       const waypoints = stops.slice(1, -1).map(s => `${s.lat},${s.lng}`).join('|');
+      if (dayMode(state.days[activeDayIdx]) === 'transit') {
+        // Google Maps 嘅搭車路線唔支援中途站，只可以開頭尾兩點
+        if (waypoints) showToast('搭車路線只可以由第一站去最後一站；每一段可以撳「查實際班次」');
+        window.open(`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=transit`, '_blank');
+        return;
+      }
       const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${waypoints ? '&waypoints=' + encodeURIComponent(waypoints) : ''}&travelmode=driving`;
       window.open(url, '_blank');
     });
+
+    // 每日交通方式：自駕／電車行路
+    document.querySelectorAll('#mode-toggle [data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const day = state.days[activeDayIdx];
+        if (day.mode === btn.dataset.mode) return;
+        day.mode = btn.dataset.mode;
+        saveState(day.mode === 'transit' ? `Day ${activeDayIdx + 1} 改為電車／行路 🚇` : `Day ${activeDayIdx + 1} 改為自駕 🚗`);
+        renderAll();
+      });
+    });
+
+    // ===== 🔍 搵附近（美食／商場／便利店…）=====
+    // 資料嚟自 OpenStreetMap（免費、冇評分）；想睇評分同相就撳「Google Maps」掣。
+    // 公開嘅免費伺服器唔係成日穩定，所以逐個試；全部失敗就叫用戶撳 Google Maps 掣
+    const OVERPASS_SERVERS = [
+      { url: 'https://overpass.kumi.systems/api/interpreter', ms: 13000 },
+      { url: 'https://overpass.private.coffee/api/interpreter', ms: 13000 },
+      { url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', ms: 32000 }
+    ];
+    let overpassGood = 0; // 上次成功嗰個伺服器，下次由佢開始
+
+    async function overpassQuery(query) {
+      for (let k = 0; k < OVERPASS_SERVERS.length; k++) {
+        const i = (overpassGood + k) % OVERPASS_SERVERS.length;
+        const s = OVERPASS_SERVERS[i];
+        try {
+          const res = await fetchWithTimeout(s.url, s.ms, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'data=' + encodeURIComponent(query)
+          });
+          if (!res.ok) continue;
+          const data = await res.json(); // 伺服器出錯會回 HTML，呢度會 throw，然後試下一個
+          if (!Array.isArray(data.elements)) continue;
+          overpassGood = i;
+          return data.elements;
+        } catch (err) {}
+      }
+      throw new Error('all overpass servers failed');
+    }
+    const NEARBY_CATS = [
+      { id: 'food',  label: '🍜 美食',   cat: 'food',  g: '餐廳',     q: '[amenity~"^(restaurant|fast_food|food_court)$"]' },
+      { id: 'cafe',  label: '☕ Cafe甜品', cat: 'food',  g: 'cafe 甜品', q: '[amenity~"^(cafe|ice_cream)$"]', q2: '[shop~"^(bakery|pastry|confectionery)$"]' },
+      { id: 'mall',  label: '🛍️ 商場購物', cat: 'shop',  g: '商場',     q: '[shop~"^(mall|department_store|supermarket|variety_store|gift|clothes|cosmetics|chemist)$"]' },
+      { id: 'conv',  label: '🏪 便利店',  cat: 'shop',  g: '便利店',   q: '[shop=convenience]' },
+      { id: 'sight', label: '🎡 景點',   cat: 'sight', g: '景點',     q: '[tourism~"^(attraction|viewpoint|museum|gallery|theme_park|zoo|aquarium)$"]' },
+      { id: 'onsen', label: '♨️ 溫泉',   cat: 'sight', g: '溫泉',     q: '[amenity=public_bath]', q2: '[natural=hot_spring]' },
+      { id: 'fuel',  label: '⛽ 油站',   cat: 'shop',  g: '加油站',   q: '[amenity=fuel]' },
+      { id: 'park',  label: '🅿️ 停車場', cat: 'shop',  g: '停車場',   q: '[amenity=parking]', unnamed: '停車場' }
+    ];
+    let nearbyStopId = null;
+    let nearbyToken = 0;
+
+    function openNearbyModal(stopId) {
+      const stop = state.days[activeDayIdx].stops.find(s => s.id === stopId);
+      if (!hasPos(stop)) return showToast('呢個行程未有座標，撳「編輯」再撳「搵座標」先');
+      nearbyStopId = stopId;
+      document.getElementById('nearby-title').textContent = `🔍「${stop.name}」附近`;
+      document.getElementById('nearby-cats').innerHTML = NEARBY_CATS.map(c =>
+        `<button class="near-chip" data-near="${c.id}">${c.label}</button>`).join('');
+      document.querySelectorAll('#nearby-cats [data-near]').forEach(btn =>
+        btn.addEventListener('click', () => runNearby(btn.dataset.near)));
+      document.getElementById('nearby-gmaps').style.display = 'none';
+      document.getElementById('nearby-list').innerHTML = '<p class="near-hint">👆 揀一個類別，幫你搵附近有咩</p>';
+      document.getElementById('modal-nearby').classList.add('open');
+    }
+
+    document.getElementById('btn-close-nearby').addEventListener('click', () => {
+      nearbyToken++;
+      document.getElementById('modal-nearby').classList.remove('open');
+    });
+
+    async function fetchNearby(c, stop, radius) {
+      const around = `(around:${radius},${stop.lat},${stop.lng})`;
+      const parts = [c.q, c.q2].filter(Boolean).map(f => `nwr${around}${f};`).join('');
+      const elements = await overpassQuery(`[out:json][timeout:20];(${parts});out center 80;`);
+      const seen = new Set();
+      return elements.map(el => {
+        const t = el.tags || {};
+        const lat = el.lat || (el.center && el.center.lat), lng = el.lon || (el.center && el.center.lon);
+        const jp = t.name || '';
+        const name = t['name:zh-Hant'] || t['name:zh'] || jp || c.unnamed || '';
+        if (!name || !lat || !lng) return null;
+        const key = name + Math.round(lat * 2000) + Math.round(lng * 2000);
+        if (seen.has(key)) return null;
+        seen.add(key);
+        return {
+          name: String(name).slice(0, 60), jp_name: String(jp).slice(0, 60), lat, lng,
+          m: Math.round(haversineKm(stop.lat, stop.lng, lat, lng) / 1.28 * 1000),
+          cuisine: String(t.cuisine || '').replace(/[;_]/g, ' ').slice(0, 40),
+          hours: String(t.opening_hours || '').slice(0, 80)
+        };
+      }).filter(Boolean).sort((a, b) => a.m - b.m).slice(0, 20);
+    }
+
+    async function runNearby(catId) {
+      const c = NEARBY_CATS.find(x => x.id === catId);
+      const stop = state.days[activeDayIdx].stops.find(s => s.id === nearbyStopId);
+      if (!c || !stop) return;
+      const token = ++nearbyToken;
+      document.querySelectorAll('#nearby-cats [data-near]').forEach(b => b.classList.toggle('on', b.dataset.near === catId));
+
+      // Google Maps：有評分、相片、營業狀態（另開 Google Maps）
+      const g = document.getElementById('nearby-gmaps');
+      g.style.display = '';
+      g.textContent = `🗺️ 喺 Google Maps 睇附近${c.label.replace(/^\S+\s*/, '')}（有評分同相）`;
+      g.href = `https://www.google.com/maps/search/${encodeURIComponent(c.g)}/@${stop.lat},${stop.lng},16z`;
+
+      const list = document.getElementById('nearby-list');
+      list.innerHTML = '<div class="xhs-loading" style="padding:20px 10px;"><div class="xhs-bounce"><span>🔍</span><span>🍜</span><span>🛍️</span></div><p>搵緊附近地點...（免費資料庫，可能要 10–40 秒）<br/>心急可以直接撳上面 Google Maps 掣</p></div>';
+      let items = [], radius = 800, failed = false;
+      try {
+        items = await fetchNearby(c, stop, radius);
+        if (items.length < 3) { radius = 2500; items = await fetchNearby(c, stop, radius); }
+      } catch (err) { failed = true; }
+      if (token !== nearbyToken) return;
+
+      if (failed) {
+        list.innerHTML = '<p class="near-hint">😢 免費地圖資料庫暫時連唔到。可以撳上面「Google Maps」掣直接搵，或者等一陣再試。</p>';
+        return;
+      }
+      if (!items.length) {
+        list.innerHTML = `<p class="near-hint">方圓 ${radius / 1000} km 內搵唔到登記咗嘅地點。試吓撳上面「Google Maps」掣。</p>`;
+        return;
+      }
+      list.innerHTML = `<p class="near-hint">方圓 ${radius >= 1000 ? radius / 1000 + ' km' : radius + ' 米'}內 ${items.length} 個（由近到遠，資料嚟自 OpenStreetMap，冇評分）：</p>` +
+        items.map((it, i) => `
+          <div class="near-item">
+            <div class="near-text">
+              <strong>${escapeHtml(it.name)}</strong>
+              ${it.jp_name && it.jp_name !== it.name ? `<span class="near-jp">${escapeHtml(it.jp_name)}</span>` : ''}
+              <span class="near-meta">📏 ${it.m >= 1000 ? (it.m / 1000).toFixed(1) + ' km' : it.m + ' 米'}${it.cuisine ? ' · ' + escapeHtml(it.cuisine) : ''}${it.hours ? ' · 🕐 ' + escapeHtml(it.hours) : ''}</span>
+            </div>
+            <div class="near-btns">
+              <button class="card-btn edit-btn" data-near-add="${i}">➕ 加入行程</button>
+              <a class="card-btn map-btn" target="_blank" rel="noopener"
+                 href="https://www.google.com/maps/search/${encodeURIComponent(it.jp_name || it.name)}/@${it.lat},${it.lng},18z">🗺️ Google Maps</a>
+            </div>
+          </div>`).join('');
+
+      list.querySelectorAll('[data-near-add]').forEach(btn => btn.addEventListener('click', () => {
+        const it = items[Number(btn.dataset.nearAdd)];
+        const day = state.days[activeDayIdx];
+        const at = day.stops.findIndex(s => s.id === nearbyStopId) + 1;
+        const newStop = {
+          id: 's_' + Date.now(), time: '12:00', dur: DEFAULT_DUR[c.cat] || 60, cat: c.cat,
+          name: it.name, jp_name: it.jp_name, lat: Number(it.lat.toFixed(5)), lng: Number(it.lng.toFixed(5)),
+          note: [it.cuisine, it.hours ? '營業時間 ' + it.hours : ''].filter(Boolean).join(' · '), img: ''
+        };
+        // 排喺呢個行程之後，時間自動接住，後面唔夠時間就順延
+        freezeDurs(day);
+        newStop.time = toHHMM(Math.min(1435, roundUp5(stopEnd(day, at - 1) + travelMins(day.stops[at - 1], newStop, dayMode(day)))));
+        day.stops.splice(at, 0, newStop);
+        const pushed = cascadeFrom(day, at);
+        nearbyToken++;
+        document.getElementById('modal-nearby').classList.remove('open');
+        saveState(`已加入「${it.name}」（${newStop.time}）${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
+        renderAll();
+      }));
+    }
+
+    // ===== 🎨 外觀：主題色 + 背景（只存喺呢部手機）=====
+    const UI_PREFS_KEY = 'kyushu_ui_prefs';
+    const UI_BG_KEY = 'kyushu_ui_bg';
+    const THEMES = {
+      sakura: { label: '🌸 櫻花粉', accent: '#F48FB1', dark: '#D86A92', soft: '#FFF0F5', light: '#FF9EBB', bg: '#FFF9F5', dot: '#F3DFD6' },
+      peach:  { label: '🍑 蜜桃橙', accent: '#FF9F6B', dark: '#E07B45', soft: '#FFF1E8', light: '#FFB98F', bg: '#FFFAF4', dot: '#F3E0CF' },
+      mint:   { label: '🌿 薄荷綠', accent: '#5CC6A8', dark: '#35A082', soft: '#E9F8F3', light: '#86DCC3', bg: '#F6FCF9', dot: '#D5EDE4' },
+      berry:  { label: '🫐 藍莓紫', accent: '#9C8CF0', dark: '#7563D6', soft: '#F0EDFF', light: '#B9ADFA', bg: '#FAF9FF', dot: '#E0DCF5' }
+    };
+    const BG_DIMS = { soft: 0.88, mid: 0.76, clear: 0.6 };
+    let uiPrefs = { theme: 'sakura', pattern: 'dots', dim: 'mid' };
+    try { uiPrefs = { ...uiPrefs, ...(JSON.parse(localStorage.getItem(UI_PREFS_KEY)) || {}) }; } catch (e) {}
+
+    function applyAppearance() {
+      const t = THEMES[uiPrefs.theme] || THEMES.sakura;
+      const root = document.documentElement.style;
+      root.setProperty('--accent', t.accent);
+      root.setProperty('--accent-dark', t.dark);
+      root.setProperty('--accent-soft', t.soft);
+      root.setProperty('--accent-light', t.light);
+      root.setProperty('--bg', t.bg);
+      root.setProperty('--dot', uiPrefs.pattern === 'plain' ? 'transparent' : t.dot);
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', t.bg);
+
+      const layer = document.getElementById('bg-layer');
+      const photo = localStorage.getItem(UI_BG_KEY);
+      if (photo) {
+        const dim = BG_DIMS[uiPrefs.dim] || BG_DIMS.mid;
+        layer.style.backgroundImage = `linear-gradient(rgba(255,252,250,${dim}), rgba(255,252,250,${dim})), url("${photo}")`;
+        layer.style.display = 'block';
+      } else {
+        layer.style.display = 'none';
+      }
+      // body 自己嘅底色會遮住背景相，所以有相嗰陣要變透明
+      document.body.classList.toggle('has-bg-photo', !!photo);
+
+      document.getElementById('theme-picker').innerHTML = Object.entries(THEMES).map(([id, th]) =>
+        `<button class="theme-chip ${id === uiPrefs.theme ? 'on' : ''}" data-theme="${id}" style="--c:${th.accent}">${th.label}</button>`).join('');
+      document.querySelectorAll('#theme-picker [data-theme]').forEach(b => b.addEventListener('click', () => setPref('theme', b.dataset.theme)));
+      document.querySelectorAll('#pattern-picker [data-pattern]').forEach(b => b.classList.toggle('on', b.dataset.pattern === uiPrefs.pattern));
+      document.querySelectorAll('#dim-picker [data-dim]').forEach(b => b.classList.toggle('on', b.dataset.dim === uiPrefs.dim));
+      document.getElementById('bg-photo-controls').style.display = photo ? '' : 'none';
+    }
+
+    function setPref(key, value) {
+      uiPrefs[key] = value;
+      localStorage.setItem(UI_PREFS_KEY, JSON.stringify(uiPrefs));
+      applyAppearance();
+      showToast('已更新外觀 ✨');
+    }
+
+    document.querySelectorAll('#pattern-picker [data-pattern]').forEach(b => b.addEventListener('click', () => setPref('pattern', b.dataset.pattern)));
+    document.querySelectorAll('#dim-picker [data-dim]').forEach(b => b.addEventListener('click', () => setPref('dim', b.dataset.dim)));
+
+    document.getElementById('input-bg-photo').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const dataUrl = await compressImage(file, 1100, 0.7);
+        localStorage.setItem(UI_BG_KEY, dataUrl);
+        applyAppearance();
+        showToast('已設定背景相 🖼️');
+      } catch (err) {
+        alert('背景相儲存唔到（可能張相太大或者手機儲存空間滿咗），試吓另一張');
+      }
+    });
+
+    document.getElementById('btn-remove-bg').addEventListener('click', () => {
+      localStorage.removeItem(UI_BG_KEY);
+      applyAppearance();
+      showToast('已移除背景相');
+    });
+
+    // ===== ✈️ 出發倒數 / 今日係 Day 幾 =====
+    const TRIP_YEAR = 2027;
+    function dayDate(d) {
+      const m = /^(\d{1,2})\/(\d{1,2})$/.exec(d.date || '');
+      return m ? new Date(TRIP_YEAR, Number(m[1]) - 1, Number(m[2])) : null;
+    }
+    function todayDayIndex() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return state.days.findIndex(d => { const dt = dayDate(d); return dt && dt.getTime() === today; });
+    }
+    function renderCountdown() {
+      const el = document.getElementById('trip-countdown');
+      const first = dayDate(state.days[0]), last = dayDate(state.days[state.days.length - 1]);
+      if (!first || !last) { el.style.display = 'none'; return; }
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const left = Math.round((first - today) / 86400000);
+      const ti = todayDayIndex();
+      el.style.display = '';
+      el.textContent = left > 0 ? `✈️ 仲有 ${left} 日出發`
+        : ti >= 0 ? `📍 今日係 Day ${ti + 1}，撳呢度睇今日行程`
+        : today > last ? '💗 旅程完咗，慢慢回味' : '✈️ 旅程進行中';
+      el.onclick = ti >= 0 ? () => { activeDayIdx = ti; switchView('timeline'); renderAll(); } : null;
+    }
 
     // ===== 3D MapLibre Engine =====
     // 免 API Key：OpenFreeMap 向量底圖（真 3D 建築）+ 開放地形高程（山勢陰影）+ OSRM 真實自駕路網。
@@ -2666,12 +3159,13 @@
 
       for (let i = 0; i < valid.length - 1; i++) {
         const a = valid[i], b = valid[i + 1];
-        const info = legInfo(a, b);
-        pairs.push([a, b]);
+        const legMode = dayMode(state.days[b.dayIdx]);
+        const info = legInfo(a, b, legMode);
+        pairs.push([a, b, legMode]);
         if (info.km && info.km >= 0.2) {
           totalKm += info.km;
           totalMins += info.mins;
-          if (!info.real) { estimated = true; if (needsRouteFetch(a, b)) pending = true; }
+          if (!info.real) { estimated = true; if (needsRouteFetch(a, b, legMode)) pending = true; }
         }
         features.push({
           type: 'Feature',
@@ -2737,8 +3231,8 @@
       } else if (valid.length === 1 || totalKm < 0.2) {
         setMapStatus(`📍 ${scope}：${valid.length} 個地點（同區，唔使揸車）`);
       } else {
-        const tail = pending ? '（計算緊實際路線...）' : estimated ? '（部分為直線估算）' : '（實際自駕路網）';
-        setMapStatus(`🚗 ${scope}：${formatDrive(totalKm, totalMins)}${tail}`);
+        const tail = pending ? '（計算緊實際路線...）' : estimated ? '（部分為估算）' : '（實際路線）';
+        setMapStatus(`🧭 ${scope}：約 ${totalKm.toFixed(1)} km · 交通約 ${formatMins(totalMins)}${tail}`);
       }
 
       const focus = pendingFocusId && markerById[pendingFocusId];
@@ -2872,6 +3366,9 @@
       if (activeView === 'map') renderMapData();
     }
 
+    applyAppearance();
+    // 旅程期間打開，自動跳去今日
+    if (todayDayIndex() >= 0) activeDayIdx = todayDayIndex();
     renderAll();
   </script>
 </body>
