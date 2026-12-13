@@ -785,6 +785,234 @@
       padding: 7px 10px;
     }
     .maplibregl-popup-close-button { font-size: 18px; padding: 2px 8px; }
+
+    /* ===== 時間模塊（可拉長、可拖動）===== */
+    .timeline-row { grid-template-columns: 54px 1fr; position: relative; }
+    .timeline-row.dragging { z-index: 30; opacity: 0.92; }
+    .timeline-row.dragging .stop-card { box-shadow: 0 14px 30px rgba(96, 62, 52, 0.28); border-color: var(--accent); }
+    .timeline-row.drop-above::before,
+    .timeline-row.drop-below::after {
+      content: "放喺呢度";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      line-height: 20px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: #FFF0F5;
+      border: 2px dashed var(--accent);
+      border-radius: 10px;
+      z-index: 5;
+    }
+    .timeline-row.drop-above::before { top: -24px; }
+    .timeline-row.drop-below::after { bottom: -24px; }
+
+    .time-end {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #FFF;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 3px 6px;
+      margin-top: 4px;
+    }
+
+    .stop-card {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 0 16px;
+      transition: min-height 0.12s ease;
+    }
+    .stop-card.stretching { transition: none; border-color: var(--accent); }
+    .card-top { margin-bottom: 4px; align-items: center; }
+    .card-body { display: flex; gap: 8px; align-items: flex-start; }
+    .card-text { flex: 1; min-width: 0; }
+    .stop-title { font-size: 16px; margin: 2px 0; }
+    .stop-note {
+      margin: 2px 0 0;
+      font-size: 12px;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .stop-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 3px solid #FFF;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      flex: 0 0 auto;
+    }
+    .card-actions { margin-top: auto; padding-top: 8px; border-top: none; gap: 4px; flex-wrap: nowrap; }
+    .card-actions .card-btn { flex: 1 1 0; min-width: 0; padding: 6px 2px; border-radius: 10px; font-size: 11px; white-space: nowrap; gap: 2px; }
+
+    .drag-btn, .stretch-handle {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: grab;
+    }
+    .drag-btn {
+      border: 1.5px dashed #D9C6BD;
+      background: #FFF9F5;
+      color: #7A5C52;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+    .stretch-handle {
+      margin: 8px -12px 0 -16px;
+      padding: 7px 8px 8px 14px;
+      border: none;
+      border-top: 1.5px dashed var(--border);
+      background: #FFF9F5;
+      color: #7A5C52;
+      font-size: 11px;
+      cursor: ns-resize;
+    }
+    .stretch-handle:active, .drag-btn:active { background: #FFF0F5; color: var(--accent-dark); }
+
+    .leg-connector { grid-template-columns: 54px 1fr; margin: 4px 0; }
+    .leg-line-col .time-line { flex: 0 0 3px; }
+    .leg-box { align-self: center; padding: 5px 10px; gap: 4px 6px; }
+    .leg-suggest-btn { padding: 4px 9px; font-size: 11px; }
+    .leg-box.warn { border-color: #FCA5A5; background: #FFF5F5; }
+    .leg-slack { color: #1B7A5E; font-weight: 700; }
+    .leg-warn { color: #B91C1C; font-weight: 700; }
+    .leg-fix-btn {
+      border: 1.5px solid #FCA5A5;
+      background: #FFF;
+      color: #B91C1C;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .empty-day {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 28px 12px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.6);
+    }
+
+    /* ===== 許願池 ===== */
+    .wish-card {
+      margin-top: 18px;
+      background: #FFFDF5;
+      border: 1.5px dashed #FFD394;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .wish-card h3 { margin: 0 0 8px; font-size: 15px; }
+    .wish-item { padding: 8px 0; border-top: 1px dashed var(--border); }
+    .wish-text strong { font-size: 14px; }
+    .wish-text p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .wish-btns { display: flex; gap: 6px; margin-top: 6px; }
+
+    /* ===== 小紅書匯入 ===== */
+    .xhs-btn {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin: 4px 0 6px;
+      padding: 12px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #FF8FA3, #FF5C7A);
+      color: #FFF;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 92, 122, 0.35);
+    }
+    .xhs-btn:active { transform: scale(0.98); }
+    .xhs-btn-main { font-size: 17px; font-weight: 700; }
+    .xhs-btn-sub { font-size: 12px; opacity: 0.92; }
+
+    .xhs-notice {
+      background: #FFF7E6;
+      border: 1.5px solid #FFD394;
+      color: #A85B06;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .xhs-pick {
+      display: block;
+      text-align: center;
+      border: 2px dashed var(--sight-border);
+      background: var(--sight);
+      color: var(--sight-text);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .xhs-thumbs { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .xhs-thumb { position: relative; width: 78px; }
+    .xhs-thumb img { width: 78px; height: 104px; object-fit: cover; border-radius: 10px; border: 1.5px solid var(--border); display: block; }
+    .xhs-thumb button {
+      width: 100%;
+      margin-top: 4px;
+      border: 1px solid #FECACA;
+      background: #FFF5F5;
+      color: #B91C1C;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 3px 0;
+      cursor: pointer;
+    }
+
+    .xhs-loading { text-align: center; padding: 36px 10px 30px; color: var(--ink); font-weight: 700; }
+    .xhs-bounce { display: flex; justify-content: center; gap: 14px; font-size: 34px; margin-bottom: 14px; }
+    .xhs-bounce span { display: inline-block; animation: xhs-bounce 0.9s ease-in-out infinite; }
+    .xhs-bounce span:nth-child(2) { animation-delay: 0.15s; }
+    .xhs-bounce span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes xhs-bounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(8deg); }
+    }
+
+    .xhs-result-hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; line-height: 1.5; }
+    .xhs-card {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FFFDFB;
+    }
+    .xhs-card.off { opacity: 0.5; }
+    .xhs-card-head { display: flex; align-items: flex-start; gap: 10px; }
+    .xhs-check { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
+    .xhs-check input { width: 22px; height: 22px; accent-color: var(--accent); }
+    .xhs-card h4 { margin: 0; font-size: 15px; }
+    .xhs-card .xhs-jp { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .xhs-card .xhs-reason { margin: 8px 0 0; font-size: 12px; color: #A85B06; background: #FFF7E6; border-radius: 10px; padding: 6px 9px; line-height: 1.45; }
+    .xhs-card .xhs-note { margin: 6px 0 8px; font-size: 12px; color: var(--muted); line-height: 1.45; white-space: pre-wrap; }
+    .xhs-card label.xhs-field { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -806,21 +1034,26 @@
 
   <!-- VIEW 1: TIMELINE -->
   <section id="view-timeline" class="view-section active">
+    <button class="xhs-btn" id="btn-open-xhs">
+      <span class="xhs-btn-main">📸 匯入小紅書截圖</span>
+      <span class="xhs-btn-sub">AI 自動睇圖，幫你變成行程模塊</span>
+    </button>
+
     <div class="toolbox-wrap" style="padding-left:0; padding-right:0;">
       <div class="toolbox-hint">
-        <span>🧸 拖拉積木落時間軸（或直接撳一下）即自動開編輯頁：</span>
+        <span>🧸 或者撳一下積木，自己加一個行程：</span>
       </div>
       <div class="toolbox">
-        <div class="module-chip sight" draggable="true" data-cat="sight">
+        <div class="module-chip sight" data-cat="sight">
           <span class="m-icon">🎡</span><span>景點</span>
         </div>
-        <div class="module-chip food" draggable="true" data-cat="food">
+        <div class="module-chip food" data-cat="food">
           <span class="m-icon">🍜</span><span>美食</span>
         </div>
-        <div class="module-chip shop" draggable="true" data-cat="shop">
+        <div class="module-chip shop" data-cat="shop">
           <span class="m-icon">🛍️</span><span>購物</span>
         </div>
-        <div class="module-chip hotel" draggable="true" data-cat="hotel">
+        <div class="module-chip hotel" data-cat="hotel">
           <span class="m-icon">🏨</span><span>住宿</span>
         </div>
       </div>
@@ -835,6 +1068,7 @@
     </div>
 
     <div id="timeline-list"></div>
+    <div id="wishlist-box"></div>
   </section>
 
   <!-- VIEW 2: 3D MAP -->
@@ -866,6 +1100,16 @@
         <input type="text" id="input-maptiler-key" placeholder="例如：abCdeFg12345..." />
       </div>
       <button class="btn-pill btn-primary" id="btn-save-api">💾 儲存 API Key 並重載地圖</button>
+    </div>
+
+    <div class="settings-card">
+      <h3>📸 小紅書 AI 通行碼（選填）</h3>
+      <p>如果後端設定咗通行碼（防止陌生人用你嘅 AI 額度），喺呢度填返同一個通行碼。冇設定就留空。</p>
+      <div class="form-group">
+        <label>通行碼</label>
+        <input type="text" id="input-ai-passcode" placeholder="留空 = 唔使通行碼" autocomplete="off" />
+      </div>
+      <button class="btn-pill btn-primary" id="btn-save-passcode">💾 儲存通行碼</button>
     </div>
 
     <div class="settings-card">
@@ -920,9 +1164,14 @@
             </select>
           </div>
           <div class="form-group">
-            <label>時間</label>
+            <label>開始時間</label>
             <input type="time" id="edit-time" required />
           </div>
+        </div>
+
+        <div class="form-group">
+          <label>停留幾耐（亦可以喺時間軸直接拉長模塊）</label>
+          <select id="edit-dur"></select>
         </div>
 
         <div class="form-group">
@@ -959,7 +1208,52 @@
         <div style="display:flex; gap:8px; margin-top:16px;">
           <button type="submit" class="btn-pill btn-primary" style="flex:1; justify-content:center; padding:12px;">💾 儲存呢個行程</button>
         </div>
+        <button type="button" class="btn-pill" id="btn-delete-stop" style="width:100%; justify-content:center; padding:10px; margin-top:8px; color:#B91C1C; border-color:#FECACA;">🗑️ 刪除呢個行程</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Xiaohongshu Screenshot Import Modal -->
+  <div class="modal-backdrop" id="modal-xhs">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📸 匯入小紅書截圖</h3>
+        <button class="btn-pill" id="btn-close-xhs">✕ 關閉</button>
+      </div>
+
+      <div id="xhs-step-form">
+        <div class="xhs-notice" id="xhs-notice" style="display:none;"></div>
+        <div class="form-group">
+          <label>① 揀小紅書截圖（最多 3 張）</label>
+          <label class="xhs-pick">
+            ＋ 撳呢度揀截圖
+            <input type="file" id="xhs-files" accept="image/*" multiple style="display:none;" />
+          </label>
+          <div class="xhs-thumbs" id="xhs-thumbs"></div>
+        </div>
+        <div class="form-group">
+          <label>② 貼上小紅書標題／文案（選填，幫 AI 認得準啲）</label>
+          <textarea id="xhs-text" rows="3" placeholder="喺小紅書撳「複製連結」，再貼落嚟就得"></textarea>
+        </div>
+        <button class="btn-pill btn-primary" id="btn-xhs-submit" style="width:100%; justify-content:center; padding:12px;">✨ 叫 AI 幫我排入行程</button>
+      </div>
+
+      <div id="xhs-step-loading" style="display:none;">
+        <div class="xhs-loading">
+          <div class="xhs-bounce"><span>📸</span><span>✨</span><span>🗺️</span></div>
+          <p id="xhs-loading-text">✨ AI 幫你睇緊小紅書攻略...</p>
+        </div>
+      </div>
+
+      <div id="xhs-step-result" style="display:none;">
+        <p class="xhs-result-hint" id="xhs-result-hint"></p>
+        <div id="xhs-result-list"></div>
+        <button class="btn-pill btn-primary" id="btn-xhs-add" style="width:100%; justify-content:center; padding:12px;">✅ 一鍵加入行程</button>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-pill" id="btn-xhs-wish" style="flex:1; justify-content:center; padding:10px;">🌠 全部放入許願池</button>
+          <button class="btn-pill" id="btn-xhs-back" style="flex:1; justify-content:center; padding:10px;">↩️ 重新揀截圖</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1101,9 +1395,15 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return normalizeState(JSON.parse(raw));
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    }
+
+    // 舊版資料冇許願池，補返
+    function normalizeState(s) {
+      if (!Array.isArray(s.wishlist)) s.wishlist = [];
+      return s;
     }
 
     function saveState(msg = '已自動儲存 ✨') {
@@ -1154,10 +1454,10 @@
       return [a.lat, a.lng, b.lat, b.lng].map(n => Number(n).toFixed(4)).join(',');
     }
 
-    function fetchWithTimeout(url, ms) {
+    function fetchWithTimeout(url, ms, opts = {}) {
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), ms);
-      return fetch(url, { signal: ctl.signal }).finally(() => clearTimeout(t));
+      return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
     }
 
     // 有實際路線就用實際數字，未有就用直線估算
@@ -1245,6 +1545,108 @@
       });
     }
 
+    // ===== 時間模塊 =====
+    // 每個行程 = 開始時間 + 停留時間（dur，分鐘）。模塊高度按停留時間比例畫，
+    // 模塊之間嘅距離按「車程 + 空檔」畫：拉長模塊會食咗空檔，兩個模塊就會貼近。
+    const DEFAULT_DUR = { sight: 90, food: 60, shop: 120, hotel: 60 };
+    const PX_PER_MIN = 1.8;
+    const SNAP_MIN = 15;
+    const MIN_DUR = 15;
+    const MAX_DUR = 720;
+
+    function toMin(t) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(t || '');
+      return m ? Number(m[1]) * 60 + Number(m[2]) : 12 * 60;
+    }
+
+    function toHHMM(mins) {
+      const m = Math.max(0, Math.min(1439, Math.round(mins)));
+      return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    }
+
+    function formatMins(mins) {
+      const m = Math.round(mins);
+      const h = Math.floor(m / 60), r = m % 60;
+      return h ? (r ? `${h} 小時 ${r} 分` : `${h} 小時`) : `${r} 分鐘`;
+    }
+
+    const roundUp5 = m => Math.ceil(m / 5) * 5;
+
+    // 兩點之間要預留嘅車程（分鐘，向上取 5 分鐘）
+    function travelMins(a, b) {
+      const info = legInfo(a, b);
+      if (info.km === null || info.km < 0.2) return 0;
+      return roundUp5(info.mins);
+    }
+
+    // 未設定停留時間嘅行程用類別預設值，但唔會頂到下一個行程
+    function stopDur(day, i) {
+      const s = day.stops[i];
+      if (s.dur) return s.dur;
+      let d = DEFAULT_DUR[s.cat] || 60;
+      const next = day.stops[i + 1];
+      if (next) {
+        const room = toMin(next.time) - toMin(s.time) - travelMins(s, next);
+        if (room < d) d = Math.max(MIN_DUR, Math.floor(room / 5) * 5);
+      }
+      return d;
+    }
+
+    function stopEnd(day, i) {
+      return Math.min(1439, toMin(day.stops[i].time) + stopDur(day, i));
+    }
+
+    // 將畫面上嘅預設停留時間寫實，之後改動先唔會互相影響
+    function freezeDurs(day) {
+      const durs = day.stops.map((_, i) => stopDur(day, i));
+      day.stops.forEach((s, i) => { s.dur = durs[i]; });
+    }
+
+    // 由第 i 個之後開始，時間唔夠就順延；回傳順延咗幾多個
+    function cascadeFrom(day, i) {
+      let moved = 0;
+      for (let j = Math.max(1, i + 1); j < day.stops.length; j++) {
+        const minStart = stopEnd(day, j - 1) + travelMins(day.stops[j - 1], day.stops[j]);
+        if (toMin(day.stops[j].time) >= minStart) break;
+        day.stops[j].time = toHHMM(Math.min(1435, roundUp5(minStart)));
+        moved++;
+      }
+      return moved;
+    }
+
+    // 移動模塊：新位置嘅時間自動跟上一個行程 + 車程計
+    function moveStop(day, from, to) {
+      if (from === to || to < 0 || to >= day.stops.length) return;
+      freezeDurs(day);
+      const firstStart = toMin(day.stops[0].time);
+      const s = day.stops.splice(from, 1)[0];
+      day.stops.splice(to, 0, s);
+      s.time = to === 0
+        ? toHHMM(firstStart)
+        : toHHMM(Math.min(1435, roundUp5(stopEnd(day, to - 1) + travelMins(day.stops[to - 1], s))));
+      const pushed = cascadeFrom(day, to);
+      saveState(`「${s.name}」改為 ${s.time} 開始${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
+      renderAll();
+    }
+
+    // 加去當日最尾，時間自動接住上一個行程
+    function appendStopAuto(day, stop) {
+      const n = day.stops.length;
+      if (n) {
+        freezeDurs(day);
+        stop.time = toHHMM(Math.min(1435, roundUp5(stopEnd(day, n - 1) + travelMins(day.stops[n - 1], stop))));
+      }
+      day.stops.push(stop);
+    }
+
+    // 按時間插入（唔郁其他行程；撞時間會喺畫面提示）
+    function insertStopByTime(day, stop) {
+      const t = toMin(stop.time);
+      let idx = day.stops.findIndex(s => toMin(s.time) > t);
+      if (idx < 0) idx = day.stops.length;
+      day.stops.splice(idx, 0, stop);
+    }
+
     function renderTimeline() {
       const day = state.days[activeDayIdx];
       document.getElementById('day-heading').textContent = `${day.title} (${day.date})`;
@@ -1259,43 +1661,49 @@
       document.getElementById('day-summary').textContent =
         day.stops.length > 1
           ? `共 ${day.stops.length} 個行程點 · 預計總車程 ${formatDrive(totalKm, totalMins)}`
-          : `共 ${day.stops.length} 個行程點 · 拉動上方積木即可加入新行程`;
+          : `共 ${day.stops.length} 個行程點 · 撳上面積木即可加入新行程`;
 
       // 背景攞實際自駕路線，攞到就更新距離同時間
       const renderedDay = activeDayIdx;
       loadLegs(dayPairs).then(changed => {
-        if (changed && activeDayIdx === renderedDay) renderTimeline();
+        if (changed && activeDayIdx === renderedDay && !dragActive) renderTimeline();
       });
 
       const list = document.getElementById('timeline-list');
-      let html = `<div class="drop-zone" data-insert="0">＋ 放喺呢度插入行程</div>`;
+      let html = '';
 
       day.stops.forEach((s, idx) => {
         const meta = CAT_META[s.cat] || CAT_META.sight;
-        const imgHtml = s.img ? `<div class="polaroid-wrap"><img src="${s.img}" alt="${escapeHtml(s.name)}" loading="lazy" /></div>` : '';
+        const dur = stopDur(day, idx);
+        const end = stopEnd(day, idx);
+        const imgHtml = s.img ? `<img class="stop-thumb" src="${escapeHtml(s.img)}" alt="${escapeHtml(s.name)}" loading="lazy" />` : '';
 
         html += `
-          <div class="timeline-row">
+          <div class="timeline-row" data-idx="${idx}">
             <div class="time-col">
-              <div class="time-badge">${s.time || '--:--'}</div>
+              <div class="time-badge">${escapeHtml(s.time || '--:--')}</div>
               <div class="time-line"></div>
+              <div class="time-end" data-end>${toHHMM(end)}</div>
             </div>
-            <div class="stop-card ${s.cat}">
+            <div class="stop-card ${s.cat}" style="min-height:${Math.round(dur * PX_PER_MIN)}px">
               <div class="card-top">
                 <span class="cat-tag ${s.cat}">${meta.label}</span>
-                <div class="card-order-btns">
-                  ${idx > 0 ? `<button class="mini-icon-btn" data-move="up" data-idx="${idx}" title="上移">⬆️</button>` : ''}
-                  ${idx < day.stops.length - 1 ? `<button class="mini-icon-btn" data-move="down" data-idx="${idx}" title="下移">⬇️</button>` : ''}
+                <button class="drag-btn" data-drag="${idx}">☰ 拖住移動</button>
+              </div>
+              <div class="card-body">
+                <div class="card-text">
+                  <h3 class="stop-title">${escapeHtml(s.name)}</h3>
+                  ${s.note ? `<p class="stop-note">${escapeHtml(s.note)}</p>` : ''}
                 </div>
+                ${imgHtml}
               </div>
-              <h3 class="stop-title">${escapeHtml(s.name)}</h3>
-              ${s.note ? `<p class="stop-note">${escapeHtml(s.note)}</p>` : ''}
-              ${imgHtml}
               <div class="card-actions">
-                <button class="card-btn edit-btn" data-action="edit" data-id="${s.id}">✏️ 編輯 / 相片</button>
-                <button class="card-btn map-btn" data-action="focus-map" data-id="${s.id}">📍 3D 地圖睇</button>
-                <button class="card-btn del-btn" data-action="delete" data-id="${s.id}">🗑️</button>
+                <button class="card-btn edit-btn" data-action="edit" data-id="${s.id}">✏️ 編輯</button>
+                <button class="card-btn map-btn" data-action="focus-map" data-id="${s.id}">📍 地圖</button>
+                ${idx > 0 ? `<button class="card-btn" data-move="up" data-idx="${idx}">⬆️ 上移</button>` : ''}
+                ${idx < day.stops.length - 1 ? `<button class="card-btn" data-move="down" data-idx="${idx}">⬇️ 下移</button>` : ''}
               </div>
+              <button class="stretch-handle" data-stretch="${idx}">↕ 停留 <span data-dur>${formatMins(dur)}</span> · 拖呢度拉長／縮短</button>
             </div>
           </div>
         `;
@@ -1303,40 +1711,116 @@
         if (idx < day.stops.length - 1) {
           const next = day.stops[idx + 1];
           const leg = legInfo(s, next);
-          const legTag = (leg.km === null || leg.km < 0.2) ? '' : leg.real ? '（實際路線）' : '（直線估算）';
+          const travel = travelMins(s, next);
+          const gap = toMin(next.time) - end;
+          const slack = gap - travel;
+          const legText = (leg.km === null || leg.km < 0.2)
+            ? '🚶 同區，行路就到'
+            : `🚗 車程 ${formatMins(leg.mins)} · ${leg.km.toFixed(1)} km${leg.real ? '' : '（估算）'}`;
+          // 空檔越少，兩個模塊越貼近
+          const gapPx = Math.min(170, 46 + Math.round(Math.max(0, slack) * 0.55));
           html += `
-            <div class="leg-connector">
+            <div class="leg-connector" style="min-height:${gapPx}px">
               <div class="leg-line-col"><div class="time-line"></div></div>
-              <div class="leg-box">
-                <span class="leg-stats">🚗 ${formatDrive(leg.km, leg.mins)}${legTag}</span>
-                <button class="leg-suggest-btn" data-suggest-idx="${idx + 1}">✨ 中途順路景點</button>
+              <div class="leg-box ${slack < 0 ? 'warn' : ''}">
+                <span class="leg-stats">${legText}</span>
+                ${slack >= 10 ? `<span class="leg-slack">☕ 空檔 ${formatMins(slack)}</span>` : ''}
+                ${slack < 0 ? `<span class="leg-warn">⚠️ 時間唔夠，差 ${formatMins(-slack)}</span>
+                  <button class="leg-fix-btn" data-fix="${idx}">🪄 自動順延後面行程</button>` : ''}
+                <button class="leg-suggest-btn" data-suggest-idx="${idx + 1}">✨ 順路景點</button>
               </div>
             </div>
           `;
         }
-
-        html += `<div class="drop-zone" data-insert="${idx + 1}">＋ 放喺呢度插入行程</div>`;
       });
 
+      if (!day.stops.length) {
+        html = `<div class="empty-day">呢日仲未有行程 🧸<br/>撳上面嘅積木，或者「📸 匯入小紅書截圖」加入啦</div>`;
+      }
+
       list.innerHTML = html;
+      renderWishlist();
       bindTimelineEvents();
+    }
+
+    function renderWishlist() {
+      const box = document.getElementById('wishlist-box');
+      const wishes = state.wishlist || [];
+      if (!wishes.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <div class="wish-card">
+          <h3>🌠 許願池（未排入行程 · ${wishes.length} 個）</h3>
+          ${wishes.map((s, i) => `
+            <div class="wish-item">
+              <div class="wish-text">
+                <strong>${(CAT_META[s.cat] || CAT_META.sight).emoji} ${escapeHtml(s.name)}</strong>
+                ${s.note ? `<p>${escapeHtml(s.note)}</p>` : ''}
+              </div>
+              <div class="wish-btns">
+                <button class="card-btn edit-btn" data-wish-add="${i}">➕ 排入 Day ${activeDayIdx + 1}</button>
+                <button class="card-btn del-btn" data-wish-del="${i}">🗑️ 刪除</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
+
+      box.querySelectorAll('[data-wish-add]').forEach(btn => btn.addEventListener('click', () => {
+        const s = state.wishlist.splice(Number(btn.dataset.wishAdd), 1)[0];
+        appendStopAuto(state.days[activeDayIdx], s);
+        saveState(`「${s.name}」已排入 Day ${activeDayIdx + 1}（${s.time}）✨`);
+        renderAll();
+      }));
+      box.querySelectorAll('[data-wish-del]').forEach(btn => btn.addEventListener('click', () => {
+        if (!confirm('確定由許願池刪除？')) return;
+        state.wishlist.splice(Number(btn.dataset.wishDel), 1);
+        saveState('已由許願池刪除');
+        renderAll();
+      }));
     }
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
+    // 手指／滑鼠拖動共用：近畫面邊緣會自動捲動
+    let dragActive = false;
+    function beginDrag(e, onMove, onEnd) {
+      e.preventDefault();
+      const target = e.currentTarget;
+      let lastY = e.clientY;
+      dragActive = true;
+      try { target.setPointerCapture(e.pointerId); } catch (err) {}
+      const topEdge = document.querySelector('.app-header').offsetHeight + 30;
+      const bottomEdge = () => window.innerHeight - document.querySelector('.bottom-nav').offsetHeight - 30;
+      const tick = () => {
+        if (!dragActive) return;
+        if (lastY > bottomEdge()) window.scrollBy(0, 9);
+        else if (lastY < topEdge) window.scrollBy(0, -9);
+        onMove(lastY + window.scrollY);
+        requestAnimationFrame(tick);
+      };
+      const move = ev => { lastY = ev.clientY; onMove(lastY + window.scrollY); };
+      const end = ev => {
+        if (!dragActive) return;
+        dragActive = false;
+        target.removeEventListener('pointermove', move);
+        target.removeEventListener('pointerup', end);
+        target.removeEventListener('pointercancel', end);
+        onEnd(ev.type === 'pointercancel');
+      };
+      target.addEventListener('pointermove', move);
+      target.addEventListener('pointerup', end);
+      target.addEventListener('pointercancel', end);
+      requestAnimationFrame(tick);
+    }
+
     function bindTimelineEvents() {
       const list = document.getElementById('timeline-list');
+      const day = state.days[activeDayIdx];
 
       list.querySelectorAll('[data-move]').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.idx);
-          const dir = btn.dataset.move === 'up' ? -1 : 1;
-          const stops = state.days[activeDayIdx].stops;
-          [stops[idx], stops[idx + dir]] = [stops[idx + dir], stops[idx]];
-          saveState('已調整順序 ✨');
-          renderAll();
+          moveStop(day, idx, idx + (btn.dataset.move === 'up' ? -1 : 1));
         });
       });
 
@@ -1344,18 +1828,9 @@
         btn.addEventListener('click', () => openEditModal(btn.dataset.id));
       });
 
-      list.querySelectorAll('[data-action="delete"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!confirm('確定要刪除呢個行程？')) return;
-          state.days[activeDayIdx].stops = state.days[activeDayIdx].stops.filter(s => s.id !== btn.dataset.id);
-          saveState('已刪除行程');
-          renderAll();
-        });
-      });
-
       list.querySelectorAll('[data-action="focus-map"]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const stop = state.days[activeDayIdx].stops.find(s => s.id === btn.dataset.id);
+          const stop = day.stops.find(s => s.id === btn.dataset.id);
           if (!hasPos(stop)) return showToast('呢個行程未有座標，撳「編輯」再撳「搵座標」先');
           setMapMode('day', false);
           pendingFocusId = stop.id;
@@ -1367,40 +1842,118 @@
         btn.addEventListener('click', () => openSuggestModal(Number(btn.dataset.suggestIdx)));
       });
 
-      // Drag & Drop Zones
-      list.querySelectorAll('.drop-zone').forEach(zone => {
-        zone.addEventListener('dragover', e => {
-          e.preventDefault();
-          zone.classList.add('drag-over');
+      list.querySelectorAll('[data-fix]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          freezeDurs(day);
+          const pushed = cascadeFrom(day, Number(btn.dataset.fix));
+          saveState(`已順延後面 ${pushed} 個行程 ✨`);
+          renderAll();
         });
-        zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-        zone.addEventListener('drop', e => {
-          e.preventDefault();
-          zone.classList.remove('drag-over');
-          const cat = dragCat || e.dataTransfer.getData('text/plain') || 'sight';
-          openNewStopModal(cat, Number(zone.dataset.insert));
+      });
+
+      // 拉長／縮短停留時間
+      list.querySelectorAll('[data-stretch]').forEach(handle => {
+        handle.addEventListener('pointerdown', e => {
+          const idx = Number(handle.dataset.stretch);
+          const row = handle.closest('.timeline-row');
+          const card = row.querySelector('.stop-card');
+          const startDur = stopDur(day, idx);
+          const startMin = toMin(day.stops[idx].time);
+          const y0 = e.clientY + window.scrollY;
+          let dur = startDur;
+          card.classList.add('stretching');
+          beginDrag(e, pageY => {
+            const raw = startDur + (pageY - y0) / PX_PER_MIN;
+            dur = Math.max(MIN_DUR, Math.min(MAX_DUR, 1439 - startMin, Math.round(raw / SNAP_MIN) * SNAP_MIN));
+            card.style.minHeight = Math.round(dur * PX_PER_MIN) + 'px';
+            handle.querySelector('[data-dur]').textContent = formatMins(dur);
+            row.querySelector('[data-end]').textContent = toHHMM(startMin + dur);
+          }, cancelled => {
+            card.classList.remove('stretching');
+            if (cancelled || dur === startDur) return renderTimeline();
+            freezeDurs(day);
+            day.stops[idx].dur = dur;
+            const pushed = cascadeFrom(day, idx);
+            saveState(`停留改為 ${formatMins(dur)}${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
+            renderAll();
+          });
+        });
+      });
+
+      // 拖住移動模塊
+      list.querySelectorAll('[data-drag]').forEach(handle => {
+        handle.addEventListener('pointerdown', e => {
+          const idx = Number(handle.dataset.drag);
+          const rows = [...list.querySelectorAll('.timeline-row')];
+          if (rows.length < 2) { e.preventDefault(); return showToast('呢日得一個行程，唔使移動'); }
+          const mids = rows.map(r => {
+            const b = r.getBoundingClientRect();
+            return b.top + window.scrollY + b.height / 2;
+          });
+          const row = rows[idx];
+          const others = rows.filter((_, i) => i !== idx);
+          const y0 = e.clientY + window.scrollY;
+          let to = idx;
+          row.classList.add('dragging');
+          beginDrag(e, pageY => {
+            row.style.transform = `translateY(${pageY - y0}px)`;
+            to = mids.filter((m, i) => i !== idx && m < pageY).length;
+            others.forEach(r => r.classList.remove('drop-above', 'drop-below'));
+            if (to !== idx) {
+              if (to < others.length) others[to].classList.add('drop-above');
+              else others[others.length - 1].classList.add('drop-below');
+            }
+          }, cancelled => {
+            if (cancelled || to === idx) return renderTimeline();
+            moveStop(day, idx, to);
+          });
         });
       });
     }
 
-    // Toolbox drag + tap (works smoothly on iPhone Safari!)
+    // 撳積木 = 加去當日最尾（時間自動接住上一個行程）
     document.querySelectorAll('.module-chip').forEach(chip => {
-      chip.addEventListener('dragstart', e => {
-        dragCat = chip.dataset.cat;
-        e.dataTransfer.setData('text/plain', dragCat);
-      });
       chip.addEventListener('click', () => {
         const len = state.days[activeDayIdx].stops.length;
         openNewStopModal(chip.dataset.cat, len);
       });
     });
 
+    // 停留時間選項
+    const DUR_OPTIONS = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 600, 720];
+    function setDurSelect(mins) {
+      const sel = document.getElementById('edit-dur');
+      const opts = DUR_OPTIONS.includes(mins) ? DUR_OPTIONS : [...DUR_OPTIONS, mins].sort((a, b) => a - b);
+      sel.innerHTML = opts.map(m => `<option value="${m}">${formatMins(m)}</option>`).join('');
+      sel.value = String(mins);
+    }
+
+    function closeEditModal() {
+      document.getElementById('modal-edit').dataset.pendingImg = '';
+      document.getElementById('modal-edit').classList.remove('open');
+    }
+
+    document.getElementById('btn-delete-stop').addEventListener('click', () => {
+      const id = document.getElementById('edit-id').value;
+      if (!id || !confirm('確定要刪除呢個行程？')) return;
+      const day = state.days[activeDayIdx];
+      day.stops = day.stops.filter(s => s.id !== id);
+      closeEditModal();
+      saveState('已刪除行程');
+      renderAll();
+    });
+
     function openNewStopModal(cat, insertIdx) {
+      const day = state.days[activeDayIdx];
+      const n = day.stops.length;
       document.getElementById('modal-edit-title').textContent = `＋ 新增${CAT_META[cat].label}`;
       document.getElementById('edit-id').value = '';
       document.getElementById('edit-insert-idx').value = insertIdx;
       document.getElementById('edit-cat').value = cat;
-      document.getElementById('edit-time').value = '12:00';
+      document.getElementById('edit-time').value = n ? toHHMM(Math.min(1380, roundUp5(stopEnd(day, n - 1) + 30))) : '10:00';
+      setDurSelect(DEFAULT_DUR[cat] || 60);
+      document.getElementById('btn-delete-stop').style.display = 'none';
+      document.getElementById('modal-edit').dataset.pendingImg = '';
       document.getElementById('edit-name').value = '';
       document.getElementById('edit-lat').value = '';
       document.getElementById('edit-lng').value = '';
@@ -1419,6 +1972,9 @@
       document.getElementById('edit-insert-idx').value = '';
       document.getElementById('edit-cat').value = stop.cat;
       document.getElementById('edit-time').value = stop.time || '12:00';
+      const editDay = state.days[activeDayIdx];
+      setDurSelect(stopDur(editDay, editDay.stops.indexOf(stop)));
+      document.getElementById('btn-delete-stop').style.display = '';
       document.getElementById('edit-name').value = stop.name;
       document.getElementById('edit-lat').value = stop.lat || '';
       document.getElementById('edit-lng').value = stop.lng || '';
@@ -1484,6 +2040,7 @@
         id: id || 's_' + Date.now(),
         cat: document.getElementById('edit-cat').value,
         time: document.getElementById('edit-time').value,
+        dur: Number(document.getElementById('edit-dur').value) || 60,
         name: document.getElementById('edit-name').value.trim(),
         lat: parseFloat(document.getElementById('edit-lat').value) || null,
         lng: parseFloat(document.getElementById('edit-lng').value) || null,
@@ -1494,21 +2051,18 @@
       const stops = state.days[activeDayIdx].stops;
       if (id) {
         const i = stops.findIndex(s => s.id === id);
-        if (i >= 0) stops[i] = stopData;
+        if (i >= 0) stops[i] = { ...stops[i], ...stopData };
       } else {
-        const idx = Number(document.getElementById('edit-insert-idx').value);
-        stops.splice(isNaN(idx) ? stops.length : idx, 0, stopData);
+        // 新行程按開始時間插入啱嘅位置
+        insertStopByTime(state.days[activeDayIdx], stopData);
       }
 
-      document.getElementById('modal-edit').dataset.pendingImg = '';
-      document.getElementById('modal-edit').classList.remove('open');
+      closeEditModal();
       saveState('已儲存行程 ✨');
       renderAll();
     });
 
-    document.getElementById('btn-close-edit').addEventListener('click', () => {
-      document.getElementById('modal-edit').classList.remove('open');
-    });
+    document.getElementById('btn-close-edit').addEventListener('click', closeEditModal);
 
     // Title Modal
     document.getElementById('btn-edit-title').addEventListener('click', () => {
@@ -1558,18 +2112,26 @@
       box.querySelectorAll('[data-pick]').forEach(btn => {
         btn.addEventListener('click', () => {
           const sp = ranked[Number(btn.dataset.pick)];
-          state.days[activeDayIdx].stops.splice(currentSuggestInsertIdx, 0, {
+          const sDay = state.days[activeDayIdx];
+          const newStop = {
             id: 's_' + Date.now(),
             time: '12:30',
+            dur: 60,
             cat: sp.cat,
             name: sp.name,
             lat: sp.lat,
             lng: sp.lng,
             note: sp.note,
             img: ''
-          });
+          };
+          // 時間自動接住上一站 + 車程，後面唔夠時間就順延
+          freezeDurs(sDay);
+          const prevIdx = currentSuggestInsertIdx - 1;
+          newStop.time = toHHMM(Math.min(1435, roundUp5(stopEnd(sDay, prevIdx) + travelMins(sDay.stops[prevIdx], newStop))));
+          sDay.stops.splice(currentSuggestInsertIdx, 0, newStop);
+          const pushed = cascadeFrom(sDay, currentSuggestInsertIdx);
           document.getElementById('modal-suggest').classList.remove('open');
-          saveState(`已插入「${sp.name}」✨`);
+          saveState(`已插入「${sp.name}」（${newStop.time}）${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
           renderAll();
         });
       });
@@ -1579,6 +2141,262 @@
 
     document.getElementById('btn-close-suggest').addEventListener('click', () => {
       document.getElementById('modal-suggest').classList.remove('open');
+    });
+
+    // ===== 📸 小紅書截圖 AI 匯入 =====
+    // 截圖經後端 /api/parse-xhs 交俾 Gemini 分析（API Key 只放喺後端環境變數）。
+    // 網站如果放喺 GitHub Pages（冇後端），要喺 XHS_REMOTE_API 填返後端嘅完整網址。
+    const XHS_REMOTE_API = '';
+    const XHS_API_URL = location.hostname.endsWith('github.io') ? XHS_REMOTE_API : '/api/parse-xhs';
+    const PASSCODE_KEY = 'kyushu_ai_passcode';
+    const XHS_MAX_IMAGES = 3;
+    let xhsImages = [];
+    let xhsPlaces = [];
+
+    function xhsShowStep(step) {
+      ['form', 'loading', 'result'].forEach(s => {
+        document.getElementById(`xhs-step-${s}`).style.display = s === step ? '' : 'none';
+      });
+    }
+
+    function renderXhsThumbs() {
+      const box = document.getElementById('xhs-thumbs');
+      box.innerHTML = xhsImages.map((src, i) => `
+        <div class="xhs-thumb">
+          <img src="${src}" alt="截圖 ${i + 1}" />
+          <button type="button" data-rm="${i}">✕ 移除</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-rm]').forEach(btn => btn.addEventListener('click', () => {
+        xhsImages.splice(Number(btn.dataset.rm), 1);
+        renderXhsThumbs();
+      }));
+    }
+
+    // 上載前先壓縮（長邊最多 1400px），傳得快啲，字仍然睇得清
+    function compressImage(file, maxSide = 1400, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+        img.src = url;
+      });
+    }
+
+    document.getElementById('btn-open-xhs').addEventListener('click', () => {
+      const notice = document.getElementById('xhs-notice');
+      if (!XHS_API_URL) {
+        notice.style.display = '';
+        notice.textContent = '⚠️ AI 後端仲未接駁，暫時用唔到自動分析。接駁好之後呢度就可以直接用。';
+      } else {
+        notice.style.display = 'none';
+      }
+      document.getElementById('btn-xhs-submit').disabled = !XHS_API_URL;
+      document.getElementById('btn-xhs-submit').style.opacity = XHS_API_URL ? '' : '0.5';
+      xhsShowStep('form');
+      document.getElementById('modal-xhs').classList.add('open');
+    });
+
+    document.getElementById('btn-close-xhs').addEventListener('click', () => {
+      document.getElementById('modal-xhs').classList.remove('open');
+    });
+
+    document.getElementById('xhs-files').addEventListener('change', async e => {
+      const files = [...e.target.files];
+      e.target.value = '';
+      for (const f of files) {
+        if (xhsImages.length >= XHS_MAX_IMAGES) { showToast(`最多 ${XHS_MAX_IMAGES} 張截圖`); break; }
+        try { xhsImages.push(await compressImage(f)); } catch (err) { showToast('有張圖讀唔到，試吓另一張'); }
+      }
+      renderXhsThumbs();
+    });
+
+    const KYUSHU_BOX = { latMin: 30.5, latMax: 34.9, lngMin: 128.5, lngMax: 132.3 };
+    function inKyushu(lat, lng) {
+      return typeof lat === 'number' && typeof lng === 'number' &&
+        lat >= KYUSHU_BOX.latMin && lat <= KYUSHU_BOX.latMax && lng >= KYUSHU_BOX.lngMin && lng <= KYUSHU_BOX.lngMax;
+    }
+
+    // AI 回傳嘅資料只當資料用：逐欄檢查、限長度，唔啱格式就用預設值
+    function sanitizePlace(p) {
+      const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+      const name = str(p && p.name, 60) || str(p && p.jp_name, 60);
+      if (!name) return null;
+      const day = Number.isInteger(p.suggestedDayIndex) && p.suggestedDayIndex >= 0 && p.suggestedDayIndex < state.days.length
+        ? p.suggestedDayIndex : null;
+      const lat = Number(p.lat), lng = Number(p.lng);
+      const ok = inKyushu(lat, lng);
+      return {
+        name,
+        jp_name: str(p.jp_name, 60),
+        cat: CAT_META[p.cat] ? p.cat : 'sight',
+        suggestedDayIndex: day,
+        suggestedTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.suggestedTime || '') ? p.suggestedTime : '12:00',
+        reason: str(p.reason, 200),
+        note: str(p.note, 400),
+        lat: ok ? lat : null,
+        lng: ok ? lng : null
+      };
+    }
+
+    document.getElementById('btn-xhs-submit').addEventListener('click', async () => {
+      if (!XHS_API_URL) return;
+      const text = document.getElementById('xhs-text').value.trim();
+      if (!xhsImages.length && !text) return showToast('揀至少一張截圖，或者貼上文案先');
+
+      document.getElementById('xhs-loading-text').textContent = '✨ AI 幫你睇緊小紅書攻略...';
+      xhsShowStep('loading');
+      try {
+        const passcode = localStorage.getItem(PASSCODE_KEY) || '';
+        const res = await fetchWithTimeout(XHS_API_URL, 75000, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(passcode ? { 'x-app-passcode': passcode } : {}) },
+          body: JSON.stringify({
+            images: xhsImages.map(src => ({ mime: 'image/jpeg', data: src.split(',')[1] })),
+            text,
+            itinerary: state.days.map((d, i) => ({
+              dayIndex: i,
+              date: d.date,
+              title: d.title,
+              stops: d.stops.map(s => ({ name: s.name, time: s.time, lat: s.lat, lng: s.lng }))
+            }))
+          })
+        });
+        let data = null;
+        try { data = await res.json(); } catch (err) {}
+        if (!res.ok) throw new Error((data && data.error) || `AI 後端回應錯誤（${res.status}）`);
+        xhsPlaces = ((data && data.places) || []).map(sanitizePlace).filter(Boolean).slice(0, 8);
+        if (!xhsPlaces.length) throw new Error('AI 喺截圖入面搵唔到地點，試吓另一張或者貼埋文案');
+        renderXhsResult();
+        xhsShowStep('result');
+      } catch (err) {
+        xhsShowStep('form');
+        alert(err.name === 'AbortError' ? 'AI 諗得太耐，請再試一次' : (err.message || '匯入失敗，請再試一次'));
+      }
+    });
+
+    function renderXhsResult() {
+      document.getElementById('xhs-result-hint').textContent =
+        `AI 搵到 ${xhsPlaces.length} 個地點。可以改日子同時間，唔想加嘅就取消剔選：`;
+      const dayOptions = sel => state.days.map((d, i) =>
+        `<option value="${i}" ${sel === i ? 'selected' : ''}>Day ${i + 1}（${escapeHtml(d.date)}）</option>`).join('') +
+        `<option value="wish" ${sel === null ? 'selected' : ''}>🌠 許願池（未決定）</option>`;
+
+      const box = document.getElementById('xhs-result-list');
+      box.innerHTML = xhsPlaces.map((p, i) => `
+        <div class="xhs-card" data-card="${i}">
+          <div class="xhs-card-head">
+            <label class="xhs-check"><input type="checkbox" data-pick="${i}" checked /> 加入</label>
+            <div>
+              <h4>${CAT_META[p.cat].emoji} ${escapeHtml(p.name)}</h4>
+              ${p.jp_name && p.jp_name !== p.name ? `<p class="xhs-jp">${escapeHtml(p.jp_name)}</p>` : ''}
+            </div>
+          </div>
+          ${p.reason ? `<p class="xhs-reason">💡 ${escapeHtml(p.reason)}</p>` : ''}
+          ${p.suggestedDayIndex === null ? `<p class="xhs-reason">📍 呢個地點唔喺 8 日路線附近，預設放入許願池。</p>` : ''}
+          ${p.note ? `<p class="xhs-note">${escapeHtml(p.note)}</p>` : ''}
+          <div class="two-col">
+            <div>
+              <label class="xhs-field">加入邊一日</label>
+              <select data-day="${i}">${dayOptions(p.suggestedDayIndex)}</select>
+            </div>
+            <div>
+              <label class="xhs-field">幾點</label>
+              <input type="time" data-time="${i}" value="${p.suggestedTime}" />
+            </div>
+          </div>
+        </div>`).join('');
+
+      const refresh = () => {
+        const n = box.querySelectorAll('[data-pick]:checked').length;
+        document.getElementById('btn-xhs-add').textContent = `✅ 一鍵加入行程（${n} 個）`;
+        box.querySelectorAll('[data-card]').forEach(card =>
+          card.classList.toggle('off', !card.querySelector('[data-pick]').checked));
+      };
+      box.querySelectorAll('[data-pick]').forEach(cb => cb.addEventListener('change', refresh));
+      refresh();
+    }
+
+    async function geocodeKyushu(query) {
+      try {
+        const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jp' +
+          `&viewbox=${KYUSHU_BOX.lngMin},${KYUSHU_BOX.latMax},${KYUSHU_BOX.lngMax},${KYUSHU_BOX.latMin}&bounded=1` +
+          `&q=${encodeURIComponent(query)}`;
+        const res = await fetchWithTimeout(url, 10000);
+        const data = await res.json();
+        if (data && data[0]) return { lat: Number(Number(data[0].lat).toFixed(5)), lng: Number(Number(data[0].lon).toFixed(5)) };
+      } catch (err) {}
+      return null;
+    }
+
+    async function commitXhsPlaces(allToWish) {
+      const box = document.getElementById('xhs-result-list');
+      const picks = xhsPlaces.map((p, i) => ({
+        p,
+        on: allToWish || box.querySelector(`[data-pick="${i}"]`).checked,
+        target: allToWish ? 'wish' : box.querySelector(`[data-day="${i}"]`).value,
+        time: box.querySelector(`[data-time="${i}"]`).value || p.suggestedTime
+      })).filter(x => x.on);
+      if (!picks.length) return showToast('未剔選任何地點');
+
+      document.getElementById('xhs-loading-text').textContent = '📍 幫你搵緊地點座標...';
+      xhsShowStep('loading');
+
+      let firstDay = null, added = 0, wished = 0, noPos = 0, geocoded = 0;
+      for (const { p, target, time } of picks) {
+        let lat = p.lat, lng = p.lng;
+        if (lat === null) {
+          if (geocoded++) await new Promise(r => setTimeout(r, 1100)); // Nominatim 限每秒一次
+          const hit = await geocodeKyushu(p.jp_name || p.name) || (p.jp_name ? await geocodeKyushu(p.name) : null);
+          if (hit) { lat = hit.lat; lng = hit.lng; } else noPos++;
+        }
+        const stop = {
+          id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          time, dur: DEFAULT_DUR[p.cat] || 60, cat: p.cat, name: p.name, jp_name: p.jp_name,
+          lat, lng, note: p.note, img: ''
+        };
+        if (target === 'wish') {
+          state.wishlist.push(stop);
+          wished++;
+        } else {
+          const di = Number(target);
+          insertStopByTime(state.days[di], stop);
+          if (firstDay === null) firstDay = di;
+          added++;
+        }
+      }
+
+      xhsImages = [];
+      xhsPlaces = [];
+      renderXhsThumbs();
+      document.getElementById('xhs-text').value = '';
+      document.getElementById('modal-xhs').classList.remove('open');
+      if (firstDay !== null) activeDayIdx = firstDay;
+      const parts = [];
+      if (added) parts.push(`${added} 個加入行程`);
+      if (wished) parts.push(`${wished} 個放入許願池`);
+      saveState(`已${parts.join('、')}${noPos ? `（${noPos} 個搵唔到座標，可以撳編輯補返）` : ''} ✨`);
+      switchView('timeline');
+      renderAll();
+    }
+
+    document.getElementById('btn-xhs-add').addEventListener('click', () => commitXhsPlaces(false));
+    document.getElementById('btn-xhs-wish').addEventListener('click', () => commitXhsPlaces(true));
+    document.getElementById('btn-xhs-back').addEventListener('click', () => xhsShowStep('form'));
+
+    document.getElementById('input-ai-passcode').value = localStorage.getItem(PASSCODE_KEY) || '';
+    document.getElementById('btn-save-passcode').addEventListener('click', () => {
+      const v = document.getElementById('input-ai-passcode').value.trim();
+      if (v) localStorage.setItem(PASSCODE_KEY, v); else localStorage.removeItem(PASSCODE_KEY);
+      showToast('已儲存通行碼 ✨');
     });
 
     // Open Google Maps multi-stop driving navigation for active day
@@ -1952,7 +2770,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && Array.isArray(parsed.days)) {
-            state = parsed;
+            state = normalizeState(parsed);
             saveState('已成功匯入行程 ✨');
             renderAll();
           }
@@ -1965,7 +2783,7 @@
 
     document.getElementById('btn-reset-data').addEventListener('click', () => {
       if (!confirm('確定要重設為原本 8 日預設行程？')) return;
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state = normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
       saveState('已重設為預設行程');
       renderAll();
     });
