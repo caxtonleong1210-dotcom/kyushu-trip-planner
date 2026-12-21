@@ -1056,6 +1056,8 @@
       padding: 12px 14px;
     }
     .wish-card h3 { margin: 0 0 8px; font-size: 15px; }
+    .wish-hint { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+    .wish-card.wish-over { border-color: var(--accent); background: #FFF0F5; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
     .wish-item { padding: 8px 0; border-top: 1px dashed var(--border); }
     .wish-text strong { font-size: 14px; }
     .wish-text p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
@@ -1200,6 +1202,7 @@
     <div class="day-banner">
       <div class="day-banner-info">
         <h2 id="day-heading">Day 1 · 1月3日</h2>
+        <button class="btn-pill" id="btn-edit-day-title" style="margin:2px 0 4px; padding:3px 10px; font-size:12px;">✏️ 改今日標題</button>
         <p id="day-summary">當日總車程計算中...</p>
         <p id="day-weather" class="day-weather"></p>
       </div>
@@ -1485,6 +1488,23 @@
         <div class="form-group">
           <label>副標題 / 日期備註</label>
           <input type="text" id="input-trip-subtitle" />
+        </div>
+        <button type="submit" class="btn-pill btn-primary" style="width:100%; justify-content:center; padding:12px;">💾 儲存標題</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Day Title Modal -->
+  <div class="modal-backdrop" id="modal-day-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>✏️ 修改今日標題</h3>
+        <button class="btn-pill" id="btn-close-day-title">✕ 關閉</button>
+      </div>
+      <form id="form-day-title">
+        <div class="form-group">
+          <label>當日標題</label>
+          <input type="text" id="input-day-title" required />
         </div>
         <button type="submit" class="btn-pill btn-primary" style="width:100%; justify-content:center; padding:12px;">💾 儲存標題</button>
       </form>
@@ -1955,6 +1975,7 @@
                 <button class="card-btn edit-btn" data-action="edit" data-id="${s.id}">✏️ 編輯</button>
                 <button class="card-btn map-btn" data-action="focus-map" data-id="${s.id}">📍 地圖</button>
                 <button class="card-btn near-btn" data-action="nearby" data-id="${s.id}">🔍 搵附近</button>
+                <button class="card-btn" data-action="to-wish" data-id="${s.id}">🌠 許願池</button>
               </div>
               <button class="stretch-handle" data-stretch="${idx}">↕ 停留 <span data-dur>${formatMins(dur)}</span> · 拖呢度拉長／縮短</button>
             </div>
@@ -2013,10 +2034,10 @@
     function renderWishlist() {
       const box = document.getElementById('wishlist-box');
       const wishes = state.wishlist || [];
-      if (!wishes.length) { box.innerHTML = ''; return; }
       box.innerHTML = `
-        <div class="wish-card">
+        <div class="wish-card" id="wish-card">
           <h3>🌠 許願池（未排入行程 · ${wishes.length} 個）</h3>
+          <p class="wish-hint">想暫時唔去？撳行程卡嘅「🌠 許願池」，或者用「☰ 拖動」將行程拖落呢度 👇</p>
           ${wishes.map((s, i) => `
             <div class="wish-item">
               <div class="wish-text">
@@ -2080,9 +2101,25 @@
       requestAnimationFrame(tick);
     }
 
+    function moveToWishlist(day, idx) {
+      const s = day.stops.splice(idx, 1)[0];
+      if (!s) return;
+      if (!Array.isArray(state.wishlist)) state.wishlist = [];
+      state.wishlist.push(s);
+      saveState(`「${s.name}」已放入許願池 🌠`);
+      renderAll();
+    }
+
     function bindTimelineEvents() {
       const list = document.getElementById('timeline-list');
       const day = state.days[activeDayIdx];
+
+      list.querySelectorAll('[data-action="to-wish"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = day.stops.findIndex(x => x.id === btn.dataset.id);
+          if (i >= 0) moveToWishlist(day, i);
+        });
+      });
 
       list.querySelectorAll('[data-move]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2174,22 +2211,58 @@
           const others = rows.filter((_, i) => i !== idx);
           const y0 = e.clientY + window.scrollY;
           let to = idx;
+          let overWish = false;
+          const wishEl = document.getElementById('wish-card');
           row.classList.add('dragging');
-          beginDrag(e, pageY => {
+          beginDrag(e, (pageY, cx, cy) => {
             row.style.transform = `translateY(${pageY - y0}px)`;
+            if (wishEl) {
+              const wb = wishEl.getBoundingClientRect();
+              overWish = cx >= wb.left && cx <= wb.right && cy >= wb.top && cy <= wb.bottom;
+              wishEl.classList.toggle('wish-over', overWish);
+            }
             to = mids.filter((m, i) => i !== idx && m < pageY).length;
             others.forEach(r => r.classList.remove('drop-above', 'drop-below'));
+            if (overWish) return;
             if (to !== idx) {
               if (to < others.length) others[to].classList.add('drop-above');
               else others[others.length - 1].classList.add('drop-below');
             }
           }, cancelled => {
+            if (wishEl) wishEl.classList.remove('wish-over');
+            if (!cancelled && overWish) return moveToWishlist(day, idx);
             if (cancelled || to === idx) return renderTimeline();
             moveStop(day, idx, to);
           });
         });
       });
     }
+
+    // 左右滑動切換日子（向左滑 = 下一日，向右滑 = 上一日）
+    (function setupDaySwipe() {
+      const view = document.getElementById('view-timeline');
+      let x0 = 0, y0 = 0, t0 = 0, ok = false;
+      view.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+        ok = e.touches.length === 1 && !e.target.closest('[data-drag],[data-stretch],.module-chip,input,textarea,select,.toolbox');
+      }, { passive: true });
+      view.addEventListener('touchend', e => {
+        if (!ok || dragActive || document.querySelector('.modal-backdrop.open')) return;
+        ok = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - t0 > 700) return;
+        const next = activeDayIdx + (dx < 0 ? 1 : -1);
+        if (next < 0 || next >= state.days.length) return showToast(dx < 0 ? '已經係最後一日 🏁' : '已經係第一日 🧸');
+        activeDayIdx = next;
+        stopFly();
+        renderAll();
+        window.scrollTo({ top: 0 });
+        const tab = document.querySelector('#day-tabs .day-tab.active');
+        if (tab && tab.scrollIntoView) tab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      }, { passive: true });
+    })();
 
     // 積木：撳一下 = 加去當日最尾；拖落時間軸 = 插入放手嗰個位置（手指同滑鼠都得）
     document.querySelectorAll('.module-chip').forEach(chip => {
@@ -2414,6 +2487,23 @@
       document.getElementById('modal-title').classList.remove('open');
       saveState('已更新手帳標題 ✨');
       renderHeader();
+    });
+
+    // Day Title Modal
+    document.getElementById('btn-edit-day-title').addEventListener('click', () => {
+      document.getElementById('input-day-title').value = state.days[activeDayIdx].title || '';
+      document.getElementById('modal-day-title').classList.add('open');
+    });
+    document.getElementById('btn-close-day-title').addEventListener('click', () => {
+      document.getElementById('modal-day-title').classList.remove('open');
+    });
+    document.getElementById('form-day-title').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = document.getElementById('input-day-title').value.trim();
+      if (v) state.days[activeDayIdx].title = v;
+      document.getElementById('modal-day-title').classList.remove('open');
+      saveState('已更新今日標題 ✨');
+      renderAll();
     });
 
     // Midpoint Suggestions Modal
