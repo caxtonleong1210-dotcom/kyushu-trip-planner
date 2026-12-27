@@ -1053,15 +1053,27 @@
       background: #FFFDF5;
       border: 1.5px dashed #FFD394;
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 6px 12px;
     }
-    .wish-card h3 { margin: 0 0 8px; font-size: 15px; }
-    .wish-hint { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+    .wish-card.open { padding-bottom: 10px; }
+    .wish-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
+    .wish-head small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
+    .wish-arrow { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .wish-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; }
+    .wish-tab { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .wish-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .wish-add { display: flex; gap: 6px; margin-bottom: 6px; }
+    .wish-add input { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: 14px; background: #fff; }
+    .wish-list { max-height: 260px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .wish-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .wish-empty { margin: 10px 0; text-align: center; color: var(--muted); font-size: 13px; }
     .wish-card.wish-over { border-color: var(--accent); background: #FFF0F5; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
-    .wish-item { padding: 8px 0; border-top: 1px dashed var(--border); }
+    .wish-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--border); }
+    .wish-drag { touch-action: none; -webkit-touch-callout: none; user-select: none; width: 36px; height: 36px; border: 1.5px dashed var(--border); border-radius: 10px; background: #fff; font-size: 16px; cursor: grab; }
     .wish-text strong { font-size: 14px; }
-    .wish-text p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .wish-btns { display: flex; gap: 6px; margin-top: 6px; }
+    .wish-text p { margin: 2px 0 0; font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .wish-btns { grid-column: 2; display: flex; gap: 6px; }
+    .wish-ghost { position: fixed; z-index: 300; max-width: 220px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--accent); font-size: 14px; font-weight: 700; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 12px 26px rgba(96,62,52,.3); transform: rotate(-3deg); }
 
     /* ===== 小紅書匯入 ===== */
     .xhs-btn {
@@ -2033,37 +2045,135 @@
       bindTimelineEvents();
     }
 
+    // ===== 許願池：一個池 + 分頁（想買 / 想食 / 景點），預設收埋，唔食版面 =====
+    let wishOpen = false, wishTab = 'all';
+    const WISH_TABS = [['all', '🌠 全部'], ['shop', '🛍️ 想買'], ['food', '🍜 想食'], ['sight', '🎡 景點']];
+    const wishGroup = s => (s.cat === 'shop' ? 'shop' : s.cat === 'food' ? 'food' : 'sight');
+
+    // 將許願池項目插入當日指定位置，時間自動接駁，後面順延
+    function insertWishToDay(id, to) {
+      const wi = (state.wishlist || []).findIndex(w => w.id === id);
+      if (wi < 0) return;
+      const day = state.days[activeDayIdx];
+      const st = state.wishlist.splice(wi, 1)[0];
+      st.dur = st.dur || DEFAULT_DUR[st.cat] || 60;
+      to = Math.max(0, Math.min(to, day.stops.length));
+      if (!day.stops.length) {
+        st.time = st.time || '10:00';
+      } else {
+        freezeDurs(day);
+        st.time = to === 0
+          ? day.stops[0].time
+          : toHHMM(Math.min(1435, roundUp5(stopEnd(day, to - 1) + travelMins(day.stops[to - 1], st, dayMode(day)))));
+      }
+      day.stops.splice(to, 0, st);
+      const pushed = cascadeFrom(day, to);
+      saveState(`「${st.name}」已排入 Day ${activeDayIdx + 1}（${st.time}）${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
+      renderAll();
+    }
+
     function renderWishlist() {
       const box = document.getElementById('wishlist-box');
       const wishes = state.wishlist || [];
+      const cnt = { shop: 0, food: 0, sight: 0 };
+      wishes.forEach(w => cnt[wishGroup(w)]++);
+      const shown = wishes.map((w, i) => ({ w, i })).filter(x => wishTab === 'all' || wishGroup(x.w) === wishTab);
+      const summary = `🛍️${cnt.shop} · 🍜${cnt.food} · 🎡${cnt.sight}`;
       box.innerHTML = `
-        <div class="wish-card" id="wish-card">
-          <h3>🌠 許願池（未排入行程 · ${wishes.length} 個）</h3>
-          <p class="wish-hint">想暫時唔去？撳行程卡嘅「🌠 許願池」，或者用「☰ 拖動」將行程拖落呢度 👇</p>
-          ${wishes.map((s, i) => `
-            <div class="wish-item">
-              <div class="wish-text">
-                <strong>${(CAT_META[s.cat] || CAT_META.sight).emoji} ${escapeHtml(s.name)}</strong>
-                ${s.note ? `<p>${escapeHtml(s.note)}</p>` : ''}
-              </div>
-              <div class="wish-btns">
-                <button class="card-btn edit-btn" data-wish-add="${i}">➕ 排入 Day ${activeDayIdx + 1}</button>
-                <button class="card-btn del-btn" data-wish-del="${i}">🗑️ 刪除</button>
-              </div>
-            </div>`).join('')}
+        <div class="wish-card ${wishOpen ? 'open' : ''}" id="wish-card">
+          <button class="wish-head" id="wish-toggle">
+            <span>🌠 許願池 <b>${wishes.length}</b> <small>${summary}</small></span>
+            <span class="wish-arrow">${wishOpen ? '▲ 收埋' : '▼ 展開'}</span>
+          </button>
+          ${wishOpen ? `
+          <div class="wish-tabs">
+            ${WISH_TABS.map(([k, l]) => `<button class="wish-tab ${wishTab === k ? 'on' : ''}" data-wtab="${k}">${l}${k === 'all' ? '' : ' ' + cnt[k]}</button>`).join('')}
+          </div>
+          <form class="wish-add" id="wish-add-form">
+            <input type="text" id="wish-add-input" placeholder="${wishTab === 'shop' ? '想買咩？打名就加' : wishTab === 'food' ? '想食咩？打名就加' : '想去邊？打名就加'}" autocomplete="off" />
+            <button type="submit" class="card-btn edit-btn">＋</button>
+          </form>
+          <div class="wish-list">
+            ${shown.length ? shown.map(({ w, i }) => `
+              <div class="wish-item" data-wid="${escapeHtml(w.id)}">
+                <button class="wish-drag" data-wish-drag="${escapeHtml(w.id)}" title="拖去時間軸">☰</button>
+                <div class="wish-text">
+                  <strong>${(CAT_META[w.cat] || CAT_META.sight).emoji} ${escapeHtml(w.name)}</strong>
+                  ${w.note ? `<p>${escapeHtml(w.note)}</p>` : ''}
+                </div>
+                <div class="wish-btns">
+                  <button class="card-btn edit-btn" data-wish-add="${i}">➕ Day ${activeDayIdx + 1}</button>
+                  <button class="card-btn del-btn" data-wish-del="${i}">🗑️</button>
+                </div>
+              </div>`).join('') : '<p class="wish-empty">呢度仲未有項目 🧸</p>'}
+          </div>
+          <p class="wish-hint">按住 ☰ 拖上時間軸，放開就排入；或者撳「➕」自動接喺當日最尾。</p>` : ''}
         </div>`;
 
+      document.getElementById('wish-toggle').addEventListener('click', () => { wishOpen = !wishOpen; renderWishlist(); });
+      if (!wishOpen) return;
+      box.querySelectorAll('[data-wtab]').forEach(b => b.addEventListener('click', () => { wishTab = b.dataset.wtab; renderWishlist(); }));
+      document.getElementById('wish-add-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('wish-add-input');
+        const name = inp.value.trim();
+        if (!name) return;
+        const cat = wishTab === 'all' ? 'sight' : wishTab;
+        state.wishlist.push({ id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), time: '12:00', dur: DEFAULT_DUR[cat] || 60, cat, name, jp_name: '', note: '', lat: null, lng: null, img: '' });
+        saveState(`已加入許願池：${name} 🌠`);
+        renderWishlist();
+        const again = document.getElementById('wish-add-input'); if (again) again.focus();
+      });
       box.querySelectorAll('[data-wish-add]').forEach(btn => btn.addEventListener('click', () => {
-        const s = state.wishlist.splice(Number(btn.dataset.wishAdd), 1)[0];
-        appendStopAuto(state.days[activeDayIdx], s);
-        saveState(`「${s.name}」已排入 Day ${activeDayIdx + 1}（${s.time}）✨`);
-        renderAll();
+        const st = state.wishlist[Number(btn.dataset.wishAdd)];
+        if (st) insertWishToDay(st.id, state.days[activeDayIdx].stops.length);
       }));
       box.querySelectorAll('[data-wish-del]').forEach(btn => btn.addEventListener('click', () => {
         if (!confirm('確定由許願池刪除？')) return;
         state.wishlist.splice(Number(btn.dataset.wishDel), 1);
         saveState('已由許願池刪除');
         renderAll();
+      }));
+
+      // 拖去時間軸
+      box.querySelectorAll('[data-wish-drag]').forEach(h => h.addEventListener('pointerdown', e => {
+        const id = h.dataset.wishDrag;
+        const w = state.wishlist.find(x => x.id === id);
+        if (!w) return;
+        const list = document.getElementById('timeline-list');
+        const card = document.getElementById('wish-card');
+        const x0 = e.clientX, y0 = e.clientY;
+        let dragging = false, ghost = null, rows = [], mids = [], to = null;
+        const clear = () => { rows.forEach(r => r.classList.remove('drop-above', 'drop-below')); list.classList.remove('drop-target'); };
+        beginDrag(e, (pageY, cx, cy) => {
+          if (!dragging) {
+            if (Math.abs(cx - x0) < 8 && Math.abs(cy - y0) < 8) return;
+            dragging = true;
+            rows = [...list.querySelectorAll('.timeline-row')];
+            mids = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + window.scrollY + b.height / 2; });
+            ghost = document.createElement('div');
+            ghost.className = 'wish-ghost';
+            ghost.textContent = ((CAT_META[w.cat] || CAT_META.sight).emoji) + ' ' + w.name;
+            document.body.appendChild(ghost);
+          }
+          ghost.style.left = (cx - 60) + 'px';
+          ghost.style.top = (cy - 22) + 'px';
+          clear();
+          const cb = card.getBoundingClientRect();
+          const overCard = cx >= cb.left && cx <= cb.right && cy >= cb.top && cy <= cb.bottom;
+          const listTop = list.getBoundingClientRect().top + window.scrollY;
+          if (overCard || pageY < listTop - 20) { to = null; return; }
+          to = mids.filter(m => m < pageY).length;
+          if (!rows.length) list.classList.add('drop-target');
+          else if (to < rows.length) rows[to].classList.add('drop-above');
+          else rows[rows.length - 1].classList.add('drop-below');
+        }, cancelled => {
+          clear();
+          if (ghost) ghost.remove();
+          if (cancelled || !dragging) return;
+          if (to === null) return showToast('拖上面時間軸想放嘅位置先放手');
+          insertWishToDay(id, to);
+        });
       }));
     }
 
@@ -2260,7 +2370,7 @@
       view.addEventListener('touchstart', e => {
         const t = e.touches[0];
         x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
-        ok = e.touches.length === 1 && !e.target.closest('[data-drag],[data-stretch],.module-chip,input,textarea,select,.toolbox');
+        ok = e.touches.length === 1 && !e.target.closest('[data-drag],[data-stretch],[data-wish-drag],.wish-tabs,.wish-list,.module-chip,input,textarea,select,.toolbox');
       }, { passive: true });
       view.addEventListener('touchend', e => {
         if (!ok || dragActive || document.querySelector('.modal-backdrop.open')) return;
