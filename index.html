@@ -829,7 +829,7 @@
     }
     .stop-card.stretching { transition: none; border-color: var(--accent); }
     .card-top { margin-bottom: 4px; align-items: center; }
-    .card-body { display: flex; gap: 8px; align-items: flex-start; }
+    .card-body { display: flex; flex-direction: column; flex: 1; gap: 8px; align-items: stretch; }
     .card-text { flex: 1; min-width: 0; }
     .stop-title { font-size: 16px; margin: 2px 0; }
     .stop-note {
@@ -842,8 +842,11 @@
       overflow: hidden;
     }
     .stop-thumb {
-      width: 56px;
-      height: 56px;
+      width: 100%;
+      max-width: 260px;
+      height: 120px;
+      margin: auto;
+      align-self: center;
       object-fit: cover;
       border-radius: 10px;
       border: 3px solid #FFF;
@@ -1073,6 +1076,10 @@
     .wish-text strong { font-size: 14px; }
     .wish-text p { margin: 2px 0 0; font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .wish-btns { grid-column: 2; display: flex; gap: 6px; }
+    .wish-cam { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto; }
+    .wish-cam img { width: 100%; height: 100%; object-fit: cover; }
+    .wish-thumb { grid-column: 2; width: 100%; max-width: 160px; height: 90px; object-fit: cover; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+    .wish-btns { flex-wrap: wrap; }
     .wish-ghost { position: fixed; z-index: 300; max-width: 220px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--accent); font-size: 14px; font-weight: 700; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 12px 26px rgba(96,62,52,.3); transform: rotate(-3deg); }
 
     /* ===== 小紅書匯入 ===== */
@@ -1336,6 +1343,7 @@
           ⬆️ 匯入行程檔案
           <input type="file" id="input-import-json" accept="application/json" style="display:none;" />
         </label>
+        <button class="btn-pill" id="btn-backfill-photos">📷 幫全部地點補相</button>
         <button class="btn-pill" id="btn-reset-data" style="color:#B91C1C; border-color:#FECACA;">🔄 重設為預設行程</button>
       </div>
     </div>
@@ -1989,6 +1997,7 @@
                 <button class="card-btn edit-btn" data-action="edit" data-id="${s.id}">✏️ 編輯</button>
                 <button class="card-btn map-btn" data-action="focus-map" data-id="${s.id}">📍 地圖</button>
                 <button class="card-btn near-btn" data-action="nearby" data-id="${s.id}">🔍 搵附近</button>
+                ${s.img ? '' : `<button class="card-btn" data-action="find-photo" data-id="${s.id}">📷 搵相</button>`}
                 <button class="card-btn" data-action="to-wish" data-id="${s.id}">🌠 許願池</button>
               </div>
               <button class="stretch-handle" data-stretch="${idx}">↕ 停留 <span data-dur>${formatMins(dur)}</span> · 拖呢度拉長／縮短</button>
@@ -2045,8 +2054,100 @@
       bindTimelineEvents();
     }
 
+    // ===== 相片工具 =====
+    // 壓縮手機相片，避免 localStorage 太大
+    function compressImageFile(file, cb) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 720 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = () => showToast('呢張相讀唔到，試另一張');
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 免費自動示意圖：由 Wikipedia 搵（景點、神社、車站、溫泉街較易中；細店通常搵唔到）
+    // 標題要同地點名吻合先收，寧缺勿濫，避免配錯相
+    const normName = t => String(t || '').toLowerCase().replace(/[\s\-・·、，,.()（）「」『』\[\]/／]+/g, '');
+    async function fetchWikiPhoto(names) {
+      const cands = [...new Set(names.map(n => String(n || '').trim()).filter(n => n.length >= 2))];
+      for (const q of cands) {
+        for (const lang of ['ja', 'zh', 'en']) {
+          try {
+            const url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&gsrsearch=${encodeURIComponent(q)}&prop=pageimages&piprop=thumbnail&pithumbsize=600`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const pages = Object.values((data.query && data.query.pages) || {}).sort((a, b) => a.index - b.index);
+            const nq = normName(q);
+            for (const pg of pages) {
+              const nt = normName(pg.title);
+              if (pg.thumbnail && nt.length >= 2 && (nt.includes(nq) || nq.includes(nt))) return pg.thumbnail.source;
+            }
+          } catch (e) {}
+        }
+      }
+      return '';
+    }
+    function findAnyStop(id) {
+      for (const d of state.days) { const s = d.stops.find(x => x.id === id); if (s) return s; }
+      return (state.wishlist || []).find(x => x.id === id) || null;
+    }
+    // 儲存後背景搵相；已有相或者試過就唔再搵
+    async function autoPhoto(id) {
+      const st = findAnyStop(id);
+      if (!st || st.img || st.photoTried) return;
+      st.photoTried = true;
+      const url = await fetchWikiPhoto([st.jp_name, st.name]);
+      const cur = findAnyStop(id);
+      if (!cur) return;
+      if (url && !cur.img) {
+        cur.img = url;
+        saveState(`已自動加咗「${cur.name}」示意圖 📷`);
+        renderAll();
+      } else {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        syncSchedulePush();
+      }
+    }
+    // 幫現有行程／許願池全部補相（只補冇相嘅；force = 連試過嘅都再試）
+    let backfilling = false;
+    async function backfillPhotos(force) {
+      if (backfilling) return -1;
+      backfilling = true;
+      const ids = [];
+      state.days.forEach(d => d.stops.forEach(x => ids.push(x.id)));
+      (state.wishlist || []).forEach(x => ids.push(x.id));
+      let n = 0;
+      for (const id of ids) {
+        const st = findAnyStop(id);
+        if (!st || st.img || (!force && st.photoTried)) continue;
+        const url = await fetchWikiPhoto([st.jp_name, st.name]);
+        const cur = findAnyStop(id);
+        if (!cur) continue;
+        cur.photoTried = true;
+        if (url && !cur.img) { cur.img = url; n++; }
+      }
+      backfilling = false;
+      if (n) { saveState(`已幫 ${n} 個地點補咗示意圖 📷`); renderAll(); }
+      else { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} syncSchedulePush(); }
+      return n;
+    }
+    function googleImageSearch(st) {
+      const q = [st.name, st.jp_name].filter(Boolean).join(' ');
+      window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q), '_blank');
+    }
+
     // ===== 許願池：一個池 + 分頁（想買 / 想食 / 景點），預設收埋，唔食版面 =====
-    let wishOpen = false, wishTab = 'all';
+    let wishOpen = false, wishTab = 'all', wishPendingImg = '';
     const WISH_TABS = [['all', '🌠 全部'], ['shop', '🛍️ 想買'], ['food', '🍜 想食'], ['sight', '🎡 景點']];
     const wishGroup = s => (s.cat === 'shop' ? 'shop' : s.cat === 'food' ? 'food' : 'sight');
 
@@ -2090,6 +2191,7 @@
             ${WISH_TABS.map(([k, l]) => `<button class="wish-tab ${wishTab === k ? 'on' : ''}" data-wtab="${k}">${l}${k === 'all' ? '' : ' ' + cnt[k]}</button>`).join('')}
           </div>
           <form class="wish-add" id="wish-add-form">
+            <label class="card-btn edit-btn wish-cam" title="加相片">${wishPendingImg ? `<img src="${wishPendingImg}" alt="" />` : '📷'}<input type="file" accept="image/*" id="wish-add-photo" hidden /></label>
             <input type="text" id="wish-add-input" placeholder="${wishTab === 'shop' ? '想買咩？打名就加' : wishTab === 'food' ? '想食咩？打名就加' : '想去邊？打名就加'}" autocomplete="off" />
             <button type="submit" class="card-btn edit-btn">＋</button>
           </form>
@@ -2101,7 +2203,10 @@
                   <strong>${(CAT_META[w.cat] || CAT_META.sight).emoji} ${escapeHtml(w.name)}</strong>
                   ${w.note ? `<p>${escapeHtml(w.note)}</p>` : ''}
                 </div>
+                ${w.img ? `<img class="wish-thumb" src="${escapeHtml(w.img)}" alt="" loading="lazy" />` : ''}
                 <div class="wish-btns">
+                  <label class="card-btn edit-btn wish-cam-btn">📷 ${w.img ? '換相' : '加相'}<input type="file" accept="image/*" data-wish-photo="${escapeHtml(w.id)}" hidden /></label>
+                  ${w.img ? '' : `<button class="card-btn" data-wish-find="${escapeHtml(w.id)}">🔎 搵相</button>`}
                   <button class="card-btn edit-btn" data-wish-add="${i}">➕ Day ${activeDayIdx + 1}</button>
                   <button class="card-btn del-btn" data-wish-del="${i}">🗑️</button>
                 </div>
@@ -2119,11 +2224,30 @@
         const name = inp.value.trim();
         if (!name) return;
         const cat = wishTab === 'all' ? 'sight' : wishTab;
-        state.wishlist.push({ id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), time: '12:00', dur: DEFAULT_DUR[cat] || 60, cat, name, jp_name: '', note: '', lat: null, lng: null, img: '' });
+        const wid = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const hadPhoto = !!wishPendingImg;
+        state.wishlist.push({ id: wid, time: '12:00', dur: DEFAULT_DUR[cat] || 60, cat, name, jp_name: '', note: '', lat: null, lng: null, img: wishPendingImg });
+        wishPendingImg = '';
         saveState(`已加入許願池：${name} 🌠`);
         renderWishlist();
+        if (!hadPhoto) autoPhoto(wid);
         const again = document.getElementById('wish-add-input'); if (again) again.focus();
       });
+      document.getElementById('wish-add-photo').addEventListener('change', e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        compressImageFile(f, d => { wishPendingImg = d; renderWishlist(); const i = document.getElementById('wish-add-input'); if (i) i.focus(); });
+      });
+      box.querySelectorAll('[data-wish-photo]').forEach(inp => inp.addEventListener('change', e => {
+        const f = e.target.files[0];
+        const st = state.wishlist.find(x => x.id === inp.dataset.wishPhoto);
+        if (!f || !st) return;
+        compressImageFile(f, d => { st.img = d; delete st.imgId; st.photoTried = true; saveState('已更新相片 📷'); renderWishlist(); });
+      }));
+      box.querySelectorAll('[data-wish-find]').forEach(btn => btn.addEventListener('click', () => {
+        const st = state.wishlist.find(x => x.id === btn.dataset.wishFind);
+        if (st) { googleImageSearch(st); showToast('喺 Google 儲存相片，返嚟撳「📷 加相」揀返'); }
+      }));
       box.querySelectorAll('[data-wish-add]').forEach(btn => btn.addEventListener('click', () => {
         const st = state.wishlist[Number(btn.dataset.wishAdd)];
         if (st) insertWishToDay(st.id, state.days[activeDayIdx].stops.length);
@@ -2225,6 +2349,16 @@
     function bindTimelineEvents() {
       const list = document.getElementById('timeline-list');
       const day = state.days[activeDayIdx];
+
+      list.querySelectorAll('[data-action="find-photo"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = day.stops.find(x => x.id === btn.dataset.id);
+          if (!st) return;
+          googleImageSearch(st);
+          openEditModal(st.id);
+          showToast('喺 Google 揀張相：貼圖片網址入嚟，或者儲存相片後撳「揀檔案」');
+        });
+      });
 
       list.querySelectorAll('[data-action="to-wish"]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2512,23 +2646,10 @@
     document.getElementById('edit-img-file').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 720;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          document.getElementById('modal-edit').dataset.pendingImg = dataUrl;
-          document.getElementById('edit-img-preview').innerHTML = `<img src="${dataUrl}" style="width:100%; max-height:140px; object-fit:cover; border-radius:10px;" />`;
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+      compressImageFile(file, dataUrl => {
+        document.getElementById('modal-edit').dataset.pendingImg = dataUrl;
+        document.getElementById('edit-img-preview').innerHTML = `<img src="${dataUrl}" style="width:100%; max-height:140px; object-fit:cover; border-radius:10px;" />`;
+      });
     });
 
     // Free Nominatim Geocoder
@@ -2587,12 +2708,14 @@
         closeEditModal();
         saveState(`已加入「${stopData.name}」${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
         renderAll();
+        if (!stopData.img) autoPhoto(stopData.id);
         return;
       }
 
       closeEditModal();
       saveState('已儲存行程 ✨');
       renderAll();
+      if (!stopData.img) autoPhoto(stopData.id);
     });
 
     document.getElementById('btn-close-edit').addEventListener('click', closeEditModal);
@@ -3657,6 +3780,13 @@
       reader.readAsText(file);
     });
 
+    document.getElementById('btn-backfill-photos').addEventListener('click', async () => {
+      showToast('📷 搵緊相，請稍等...');
+      const n = await backfillPhotos(true);
+      if (n === -1) showToast('仲搵緊，等一等');
+      else if (n === 0) showToast('冇搵到新相。細店可以喺行程卡撳「📷 搵相」');
+    });
+
     document.getElementById('btn-reset-data').addEventListener('click', () => {
       if (!confirm('確定要重設為原本 8 日預設行程？')) return;
       state = normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
@@ -4088,6 +4218,8 @@
     if (todayDayIndex() >= 0) activeDayIdx = todayDayIndex();
     renderAll();
     syncInit();
+    // 開機後背景幫未有相嘅地點搵示意圖（每個地點只試一次）
+    setTimeout(() => { backfillPhotos(false); }, 2500);
   </script>
 </body>
 </html>
