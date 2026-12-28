@@ -12,7 +12,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Inter:wght@400;500;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
   <!-- MapLibre GL JS (3D Map Engine, works without API key) -->
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
@@ -52,7 +52,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", sans-serif;
+      font-family: var(--font-body);
       background-color: var(--bg);
       background-image: radial-gradient(var(--dot, #F3DFD6) 1px, transparent 1px);
       background-size: 20px 20px;
@@ -342,10 +342,10 @@
       width: 6px;
       height: 100%;
     }
-    .stop-card.sight::before { background: #F48FB1; }
-    .stop-card.food::before  { background: #FFB74D; }
-    .stop-card.shop::before  { background: #9575CD; }
-    .stop-card.hotel::before { background: #4DB6AC; }
+    .stop-card.sight::before { background: var(--cat-sight, #F48FB1); }
+    .stop-card.food::before { background: var(--cat-food, #FFB74D); }
+    .stop-card.shop::before { background: var(--cat-shop, #9575CD); }
+    .stop-card.hotel::before { background: var(--cat-hotel, #4DB6AC); }
 
     .card-top {
       display: flex;
@@ -841,7 +841,7 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .stop-thumb {
+    .stop-thumb { cursor: zoom-in;
       width: 100%;
       max-width: 260px;
       height: 120px;
@@ -1076,9 +1076,29 @@
     .wish-text strong { font-size: 14px; }
     .wish-text p { margin: 2px 0 0; font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .wish-btns { grid-column: 2; display: flex; gap: 6px; }
+    .lightbox { position: fixed; inset: 0; z-index: 900; display: none; background: rgba(14,10,10,.94); flex-direction: column; }
+    .lightbox.open { display: flex; }
+    .lb-scroll { flex: 1; display: flex; overflow: auto; -webkit-overflow-scrolling: touch; padding: 56px 8px 8px; }
+    .lb-scroll img { margin: auto; max-width: 96vw; max-height: 80vh; object-fit: contain; border-radius: 10px; cursor: zoom-in; touch-action: pan-x pan-y; }
+    .lb-scroll.zoomed img { max-width: none; max-height: none; width: 230vw; cursor: zoom-out; }
+    .lb-close { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 18px; cursor: pointer; }
+    .lb-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); text-align: center; color: rgba(255,255,255,.85); font-size: 13px; padding: 0 16px; pointer-events: none; }
+    .icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+    .icon-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 4px; font: inherit; color: var(--ink); cursor: pointer; }
+    .icon-tile img { width: 100%; aspect-ratio: 1; border-radius: 22%; box-shadow: 0 3px 10px rgba(0,0,0,.18); border: 3px solid transparent; }
+    .icon-tile.on img { border-color: var(--accent); }
+    .icon-tile span { font-size: 11px; font-weight: 700; }
+    .icon-custom { display: flex; gap: 10px; align-items: center; }
+    .icon-custom input { width: 72px; text-align: center; font-size: 24px; }
+    .icon-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+    .icon-colors button { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--border); cursor: pointer; }
+    .icon-colors button.on { box-shadow: 0 0 0 2.5px var(--accent); }
+    .icon-hint { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+    .vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+    .wish-cam, .wish-cam-btn { position: relative; }
     .wish-cam { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto; }
     .wish-cam img { width: 100%; height: 100%; object-fit: cover; }
-    .wish-thumb { grid-column: 2; width: 100%; max-width: 160px; height: 90px; object-fit: cover; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+    .wish-thumb { grid-column: 2; cursor: zoom-in; width: 100%; max-width: 240px; height: 130px; object-fit: cover; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
     .wish-btns { flex-wrap: wrap; }
     .wish-ghost { position: fixed; z-index: 300; max-width: 220px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--accent); font-size: 14px; font-weight: 700; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 12px 26px rgba(96,62,52,.3); transform: rotate(-3deg); }
 
@@ -1169,6 +1189,231 @@
     .xhs-card .xhs-reason { margin: 8px 0 0; font-size: 12px; color: #A85B06; background: #FFF7E6; border-radius: 10px; padding: 6px 9px; line-height: 1.45; }
     .xhs-card .xhs-note { margin: 6px 0 8px; font-size: 12px; color: var(--muted); line-height: 1.45; white-space: pre-wrap; }
     .xhs-card label.xhs-field { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  
+:root {
+      --bg: #FFF9F5;
+      --paper: #FFFFFF;
+      --ink: #3D312E;
+      --muted: #8C7A74;
+      --border: #F2E4DC;
+      --accent: #F48FB1;
+      --accent-dark: #D86A92;
+      --accent-soft: #FFF0F5;
+      --accent-light: #FF9EBB;
+      --dot: #F3DFD6;
+      --on-accent: #FFFFFF;
+      --sight: #FFE4EC;
+      --sight-border: #F8BBD0;
+      --sight-text: #B83B68;
+      --food: #FFF0D9;
+      --food-border: #FFD394;
+      --food-text: #B5630A;
+      --shop: #E8E4FF;
+      --shop-border: #C5BAFF;
+      --shop-text: #5642B8;
+      --hotel: #E0F5EE;
+      --hotel-border: #9EE0CA;
+      --hotel-text: #1B7A5E;
+      --cat-sight: #F48FB1;
+      --cat-food: #FFB74D;
+      --cat-shop: #9575CD;
+      --cat-hotel: #4DB6AC;
+      --shadow: 0 6px 20px rgba(96, 62, 52, 0.08);
+      --radius: 20px;
+      --bw: 1.5px;
+      --btn-r: 999px;
+      --btn-fw: 700;
+      --chip-bs: dashed;
+      --chip-r: 16px;
+      --chip-bw: 2px;
+      --badge-bg: #3D312E;
+      --badge-fg: #FFFFFF;
+      --badge-r: 10px;
+      --badge-bd: 0px solid transparent;
+      --line: #F5B8CC;
+      --tag-r: 999px;
+      --card-btn-r: 12px;
+      --leg-bs: dashed;
+      --leg-bd: #E9CFC4;
+      --tab-r: 14px;
+      --tab-bg: #FFFFFF;
+      --tab-bd: #F2E4DC;
+      --font-body: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif;
+      --font-head: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif;
+      --head-fw: 700;
+      --head-ls: 0;
+      --hero-grad: linear-gradient(160deg,#FFD1DF 0%,#F48FB1 42%,#C75C86 100%);
+      --eb-bg: #FFF5F8;
+      --eb-bd: #FAD2E1;
+      --eb-fg: #B83B68;
+      --mapb-bg: #F0F9FF;
+      --mapb-bd: #BAE6FD;
+      --mapb-fg: #0369A1;
+      --nearb-bg: #FFF7E6;
+      --nearb-bd: #FFD394;
+      --nearb-fg: #A85B06;
+      --wish-bg: #FFFDF5;
+      --wish-bd: #FFD394;
+      --xhs-grad: linear-gradient(135deg,#FF8FA3,#FF5C7A);
+    }
+
+    /* =====================================================
+       風格模板系統：所有樣式都用變數，JS 會按選咗嘅風格設定變數
+       預設（少女風）= 原本嘅設計，下面嘅 hook 預設值同原版一模一樣
+       ===================================================== */
+    html, body { font-family: var(--font-body); }
+    h1, h2, h3, .stop-title, .d-num, .wish-head, .ov-date b, .sum-main b, .modal-sheet h3 {
+      font-family: var(--font-head);
+      font-weight: var(--head-fw);
+      letter-spacing: var(--head-ls);
+    }
+
+    /* --- 方塊設計 hook --- */
+    .stop-card, .day-banner, .settings-card, .wish-card { border-width: var(--bw); }
+    .btn-pill { border-width: var(--bw); border-radius: var(--btn-r); font-weight: var(--btn-fw); }
+    .btn-primary { color: var(--on-accent); }
+    .module-chip { border-style: var(--chip-bs); border-width: var(--chip-bw); border-radius: var(--chip-r); }
+    .time-badge { background: var(--badge-bg); color: var(--badge-fg); border-radius: var(--badge-r); border: var(--badge-bd); }
+    .time-line { background: repeating-linear-gradient(to bottom, var(--line) 0px, var(--line) 6px, transparent 6px, transparent 12px); }
+    .cat-tag { border-radius: var(--tag-r); }
+    .card-btn { border-width: var(--bw); border-radius: var(--card-btn-r); }
+    .card-btn.edit-btn { background: var(--eb-bg); border-color: var(--eb-bd); color: var(--eb-fg); }
+    .card-btn.map-btn { background: var(--mapb-bg); border-color: var(--mapb-bd); color: var(--mapb-fg); }
+    .card-btn.near-btn { background: var(--nearb-bg); border-color: var(--nearb-bd); color: var(--nearb-fg); }
+    .leg-box { border-style: var(--leg-bs); border-color: var(--leg-bd); }
+    .mini-pill { border-width: var(--bw); }
+    .day-tab { border-radius: var(--tab-r); background: var(--tab-bg); border-color: var(--tab-bd); }
+    .day-tab.active { color: var(--on-accent); border-color: var(--accent); }
+    .day-tab.active .d-num, .day-tab.active .d-date { color: var(--on-accent); }
+    .wish-card { background: var(--wish-bg); border-color: var(--wish-bd); }
+    .xhs-btn { background: var(--xhs-grad); color: var(--on-accent); }
+    .xhs-btn .xhs-btn-sub { opacity: .9; }
+    .wish-tab.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+    /* --- 封面 Hero --- */
+    .app-header.hero { position: relative; top: auto; z-index: 1; padding: 0; border: 0; background: #444; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: hidden; color: #fff; }
+    .hero-bg { position: absolute; inset: 0; background: var(--hero-grad); background-size: cover; background-position: center; }
+    .app-header.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,20,20,.26) 0%, rgba(30,20,20,.10) 40%, rgba(30,20,20,.58) 100%); pointer-events: none; }
+    .hero-inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; min-height: 230px; padding: calc(14px + env(safe-area-inset-top, 0px)) 22px 54px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+    .hero-actions { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; display: flex; gap: 6px; }
+    .hero-pill { border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.22); color: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .app-header.hero .title-block h1 { color: #fff; text-wrap: balance; font-size: 27px; line-height: 1.2; margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+    .app-header.hero .title-block p { color: rgba(255,255,255,.92); font-size: 13px; margin: 6px 0 0; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+    .hero-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .app-header.hero .trip-countdown { background: rgba(255,255,255,.22); color: #fff; border: 1px solid rgba(255,255,255,.45); margin-top: 4px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+    /* --- 摘要卡（疊喺封面上面） --- */
+    .summary-card { position: relative; z-index: 2; max-width: 692px; width: calc(100% - 28px); margin: -34px auto 0; background: var(--paper); border: var(--bw) solid var(--border); border-radius: calc(var(--radius) + 2px); padding: 16px 18px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sum-line { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+    .sum-line b { font-size: 24px; }
+    .sum-sub { margin-top: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .sum-ico { color: var(--accent); flex: 0 0 auto; }
+    .summary-card .btn-pill { background: var(--accent-soft); color: var(--accent-dark); }
+
+    /* --- 頂部分頁 --- */
+    .sticky-bar { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); margin-top: 10px; border-bottom: 1px solid var(--border); }
+    .top-tabs { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 8px; }
+    .nav-btn.top-tab { position: relative; flex-direction: row; justify-content: center; background: transparent !important; border-radius: 0; padding: 14px 2px 12px; font-size: 15px; font-weight: 500; color: var(--muted); }
+    .nav-btn.top-tab.active { color: var(--ink); font-weight: 700; }
+    .nav-btn.top-tab.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 3px; border-radius: 3px; background: var(--accent); }
+    .day-tabs { max-width: 720px; margin: 0 auto; padding: 8px 14px 10px; gap: 6px; }
+    .view-section { padding-top: 14px; }
+
+    /* --- 行程總覽 --- */
+    .ov-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--paper); border: var(--bw) solid var(--border); border-radius: var(--radius); padding: 14px 16px 10px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .ov-card-head { display: flex; align-items: center; justify-content: space-between; }
+    .ov-card-head h3 { margin: 0; font-size: 18px; }
+    .ov-card-head p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .ov-chev { color: var(--accent-dark); font-size: 22px; line-height: 1; }
+    .ov-svg { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: calc(var(--radius) - 6px); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, #fff), color-mix(in srgb, var(--accent) 15%, var(--bg))); }
+    .ov-path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 4 4; stroke-linecap: round; stroke-linejoin: round; }
+    .ov-dot { fill: #fff; stroke: var(--accent); stroke-width: 1.2; }
+    .ov-lead { stroke: var(--accent); stroke-width: 1; opacity: .7; }
+    .ov-pin { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+    .ov-pin-t { fill: var(--on-accent); font-size: 10px; font-weight: 700; font-family: var(--font-head); }
+    .ov-map-empty { margin-top: 8px; padding: 26px 10px; text-align: center; font-size: 13px; color: var(--muted); background: var(--accent-soft); border-radius: 14px; }
+    .ov-sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 10px; }
+    .ov-sec-head h3 { margin: 0; font-size: 20px; }
+    .ov-sec-head span { font-size: 12px; color: var(--muted); }
+    .ov-days { display: flex; flex-direction: column; gap: 10px; }
+    .ov-day { position: relative; display: grid; grid-template-columns: 58px 84px 1fr auto; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper); border: var(--bw) solid var(--border); border-radius: calc(var(--radius) - 3px); padding: 8px 12px 8px 8px; box-shadow: var(--shadow); cursor: pointer; }
+    .ov-day:active { transform: scale(.99); }
+    .ov-day.today { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+    .ov-date { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 64px; background: var(--accent-soft); border-radius: calc(var(--chip-r) - 2px); }
+    .ov-date b { font-size: 15px; } .ov-date span { font-size: 12px; color: var(--muted); }
+    .ov-thumb { width: 84px; height: 64px; border-radius: calc(var(--chip-r) - 2px); background-size: cover; background-position: center; background-color: var(--accent-soft); }
+    .ov-thumb.ph { display: flex; align-items: center; justify-content: center; font-size: 26px; background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--accent) 22%, #fff)); }
+    .ov-info { min-width: 0; }
+    .ov-info strong { font-family: var(--font-head); font-size: 15px; line-height: 1.35; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .ov-info small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ov-today { position: absolute; top: -8px; right: 14px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    @media (max-width: 360px) { .ov-day { grid-template-columns: 52px 64px 1fr auto; } .ov-thumb { width: 64px; } }
+
+    /* --- 風格選擇卡（設定頁） --- */
+    #theme-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .style-card { display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--border); border-radius: 16px; padding: 8px; cursor: pointer; }
+    .style-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+    .style-card .sc-prev { display: flex; align-items: center; justify-content: center; height: 58px; border-radius: 10px; border: 1px solid rgba(0,0,0,.06); }
+    .style-card .sc-prev i { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 64%; height: 36px; padding: 0 9px; }
+    .style-card .sc-prev b { display: block; width: 46%; height: 6px; border-radius: 3px; }
+    .style-card .sc-prev em { display: block; width: 78%; height: 4px; border-radius: 2px; opacity: .45; }
+    .style-card .sc-name { font-size: 14px; font-weight: 700; }
+    .style-card small { font-size: 11px; color: var(--muted); line-height: 1.3; }
+
+    /* =====================================================
+       各風格嘅方塊 / 文字 微調
+       ===================================================== */
+    /* 京都和風 */
+    html[data-style="kyoto"] .time-badge { font-family: var(--font-head); }
+    html[data-style="kyoto"] .stop-card::before { width: 5px; }
+    html[data-style="kyoto"] .stop-thumb { border: 0; border-radius: 14px; box-shadow: 0 4px 14px rgba(90,62,24,.18); }
+    html[data-style="kyoto"] .wish-card { box-shadow: none; }
+
+    /* 摩登簡約 */
+    html[data-style="modern"] .stop-card::before { width: 3px; }
+    html[data-style="modern"] .stop-title { letter-spacing: -0.01em; }
+    html[data-style="modern"] .time-badge { font-feature-settings: "tnum"; letter-spacing: .02em; }
+    html[data-style="modern"] .cat-tag { letter-spacing: .03em; }
+    html[data-style="modern"] .stop-thumb { border: 0; border-radius: 10px; }
+    html[data-style="modern"] .wish-card { box-shadow: none; }
+    html[data-style="modern"] .nav-btn.top-tab.active::after { left: 30%; right: 30%; height: 2px; }
+
+    /* 街頭粗框（硬陰影） */
+    html[data-style="neo"] .stop-card, html[data-style="neo"] .day-banner, html[data-style="neo"] .settings-card,
+    html[data-style="neo"] .ov-card, html[data-style="neo"] .ov-day, html[data-style="neo"] .summary-card, html[data-style="neo"] .wish-card { box-shadow: 4px 4px 0 #111; }
+    html[data-style="neo"] .btn-pill, html[data-style="neo"] .card-btn, html[data-style="neo"] .module-chip, html[data-style="neo"] .day-tab.active { box-shadow: 2px 2px 0 #111; }
+    html[data-style="neo"] .btn-pill:active, html[data-style="neo"] .card-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    html[data-style="neo"] .stop-thumb { border: 2.5px solid #111; border-radius: 8px; box-shadow: 3px 3px 0 #111; }
+    html[data-style="neo"] .app-header.hero { border-bottom: 3px solid #111; }
+    html[data-style="neo"] .sticky-bar { border-bottom: 3px solid #111; }
+    html[data-style="neo"] .nav-btn.top-tab.active::after { height: 4px; background: #111; border-radius: 0; }
+    html[data-style="neo"] .stop-card::before { width: 8px; border-right: 2.5px solid #111; }
+    html[data-style="neo"] .cat-tag { border: 2px solid #111; }
+    html[data-style="neo"] .ov-pin { stroke: #111; }
+    html[data-style="neo"] .ov-today { border: 2px solid #111; }
+    html[data-style="neo"] .modal-sheet { border: 3px solid #111; box-shadow: 6px 6px 0 #111; }
+    html[data-style="neo"] .wish-card { border-style: solid; }
+    html[data-style="neo"] .card-btn { border-width: 2px; padding-left: 1px; padding-right: 1px; }
+    html[data-style="neo"] .card-actions .card-btn { font-size: 10.5px; }
+
+    /* 莫蘭迪柔光 */
+    html[data-style="morandi"] .stop-card, html[data-style="morandi"] .day-banner, html[data-style="morandi"] .settings-card { border-color: transparent; }
+    html[data-style="morandi"] .stop-card::before { width: 0; }
+    html[data-style="morandi"] .stop-thumb { border: 0; border-radius: 18px; }
+    html[data-style="morandi"] .time-badge { padding-left: 12px; padding-right: 12px; }
+
+    /* 森林露營 */
+    html[data-style="forest"] .stop-card::before { width: 6px; border-radius: 6px; }
+    html[data-style="forest"] .stop-thumb { border-radius: 20px; }
+    html[data-style="forest"] .wish-card { border-style: dotted; border-width: 2px; }
+
+    /* 夕陽漸層 */
+    html[data-style="sunset"] .btn-primary, html[data-style="sunset"] .day-tab.active { background: linear-gradient(135deg, var(--accent-light), var(--accent) 55%, #845EC2); border-color: transparent; }
+    html[data-style="sunset"] .stop-card, html[data-style="sunset"] .day-banner, html[data-style="sunset"] .settings-card { border-color: transparent; }
+    html[data-style="sunset"] .stop-card::before { width: 6px; background: linear-gradient(180deg, #FFB75E, #FF6F91, #845EC2); }
+    html[data-style="sunset"] .stop-thumb { border: 0; border-radius: 18px; box-shadow: 0 8px 22px rgba(132,94,194,.25); }
+    html[data-style="sunset"] .nav-btn.top-tab.active::after { background: linear-gradient(90deg, #FF9A8B, #845EC2); }
+
   </style>
 </head>
 <body>
@@ -1176,20 +1421,53 @@
   <div id="bg-layer"></div>
   <div id="toast" class="toast">已儲存行程 ✨</div>
 
-  <!-- Sticky Header -->
-  <header class="app-header">
-    <div class="title-row">
+  <!-- 相片放大 -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button class="lb-close" id="lb-close" aria-label="關閉">✕</button>
+    <div class="lb-scroll" id="lb-scroll"><img id="lb-img" alt="" /></div>
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+
+  <!-- Hero -->
+  <header class="app-header hero" id="hero">
+    <div class="hero-bg" id="hero-bg"></div>
+    <div class="hero-inner">
+      <div class="hero-actions">
+        <button class="hero-pill" id="btn-hero-cover">🖼️ 換封面</button>
+        <button class="hero-pill" id="btn-hero-cover-reset" style="display:none;">↺ 自動封面</button>
+        <input type="file" id="hero-cover-file" accept="image/*" class="vh" />
+      </div>
       <div class="title-block">
         <h1 id="trip-title">❄️ 九州冬日浪漫自駕手帳</h1>
         <p id="trip-subtitle">2027/01/03 – 01/10 · 福岡・日田・由布院・大分・阿蘇・熊本・長崎</p>
       </div>
-      <button class="btn-pill" id="btn-edit-title">✏️ 改標題</button>
+      <div class="hero-chips">
+        <button class="trip-countdown" id="trip-countdown" style="display:none;"></button>
+        <button class="trip-countdown" id="sync-chip" style="display:none;"></button>
+      </div>
     </div>
-    <button class="trip-countdown" id="trip-countdown" style="display:none;"></button>
-    <button class="trip-countdown" id="sync-chip" style="display:none;"></button>
-
-    <div class="day-tabs" id="day-tabs"></div>
   </header>
+
+  <div class="summary-card">
+    <div class="sum-main">
+      <div class="sum-line"><svg class="sum-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg><b id="sum-days">8天7晚</b></div>
+      <div class="sum-line sum-sub"><svg class="sum-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span id="sum-range"></span></div>
+    </div>
+    <button class="btn-pill" id="btn-edit-title">✎ 編輯標題</button>
+  </div>
+
+  <div class="sticky-bar" id="sticky-bar">
+    <nav class="top-tabs">
+      <button class="nav-btn top-tab" data-view="overview">行程總覽</button>
+      <button class="nav-btn top-tab active" data-view="timeline">日程安排</button>
+      <button class="nav-btn top-tab" data-view="map">路線地圖</button>
+      <button class="nav-btn top-tab" data-view="settings">設定</button>
+    </nav>
+    <div class="day-tabs" id="day-tabs"></div>
+  </div>
+
+  <!-- VIEW 0: OVERVIEW -->
+  <section id="view-overview" class="view-section"></section>
 
   <!-- VIEW 1: TIMELINE -->
   <section id="view-timeline" class="view-section active">
@@ -1282,9 +1560,9 @@
 
     <div class="settings-card">
       <h3>🎨 外觀設定</h3>
-      <p>揀你鍾意嘅顏色同背景。呢啲設定只會存喺呢部手機。</p>
+      <p>揀你鍾意嘅風格、底紋同背景。呢啲設定只會存喺呢部手機。</p>
       <div class="form-group">
-        <label>主題色</label>
+        <label>風格模板</label>
         <div class="pick-row" id="theme-picker"></div>
       </div>
       <div class="form-group">
@@ -1312,6 +1590,25 @@
         </div>
         <button class="btn-pill" id="btn-remove-bg" style="color:#B91C1C; border-color:#FECACA;">🗑️ 移除背景相</button>
       </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>📲 主畫面圖示</h3>
+      <p>揀一個圖示，再用 Safari「分享 → 加入主畫面」就會用你揀嘅圖示同名稱。</p>
+      <div class="icon-grid" id="icon-grid"></div>
+      <div class="form-group" style="margin-top:12px;">
+        <label>自訂：輸入一個 Emoji，再揀底色</label>
+        <div class="icon-custom">
+          <input type="text" id="icon-emoji" maxlength="4" placeholder="🚗" />
+          <div class="icon-colors" id="icon-colors"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>主畫面名稱（最好 6 隻字以內）</label>
+        <input type="text" id="icon-name" maxlength="12" placeholder="九州手帳" />
+      </div>
+      <a class="btn-pill" id="icon-download" download="kyushu-icon.png" style="display:inline-flex; text-decoration:none;">⬇️ 儲存呢個圖示圖片</a>
+      <p class="icon-hint">⚠️ iPhone 只會喺「加入主畫面」嗰一刻讀取圖示。已經加咗嘅舊圖示唔會自己變，要先長按刪除，再重新加入一次。</p>
     </div>
 
     <div class="settings-card">
@@ -1350,20 +1647,7 @@
   </section>
 
   <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="timeline">
-      <span class="n-ico">📅</span>
-      <span>每日行程</span>
-    </button>
-    <button class="nav-btn" data-view="map">
-      <span class="n-ico">🗺️</span>
-      <span>3D 地圖</span>
-    </button>
-    <button class="nav-btn" data-view="settings">
-      <span class="n-ico">⚙️</span>
-      <span>設定 / API</span>
-    </button>
-  </nav>
+  <nav class="bottom-nav" style="display:none"></nav>
 
   <!-- Edit Stop Modal -->
   <div class="modal-backdrop" id="modal-edit">
@@ -1546,11 +1830,12 @@
   <script>
     const STORAGE_KEY = 'kyushu_trip_notebook_v3';
 
+    function cssVar(n, f) { try { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || f; } catch (e) { return f; } }
     const CAT_META = {
-      sight: { label: '🎡 景點', color: '#F48FB1', emoji: '🎡' },
-      food:  { label: '🍜 美食', color: '#FFB74D', emoji: '🍜' },
-      shop:  { label: '🛍️ 購物', color: '#9575CD', emoji: '🛍️' },
-      hotel: { label: '🏨 住宿', color: '#4DB6AC', emoji: '🏨' }
+      sight: { label: '🎡 景點', get color() { return cssVar('--cat-sight', '#F48FB1'); }, emoji: '🎡' },
+      food:  { label: '🍜 美食', get color() { return cssVar('--cat-food', '#FFB74D'); }, emoji: '🍜' },
+      shop:  { label: '🛍️ 購物', get color() { return cssVar('--cat-shop', '#9575CD'); }, emoji: '🛍️' },
+      hotel: { label: '🏨 住宿', get color() { return cssVar('--cat-hotel', '#4DB6AC'); }, emoji: '🏨' }
     };
 
     // Curated Kyushu corridor spots (ONLY shown when user taps "中途順路景點")
@@ -1818,6 +2103,8 @@
         </button>
       `).join('');
       renderCountdown();
+      renderHeroAndSummary();
+      renderOverview();
 
       tabs.querySelectorAll('.day-tab').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2056,13 +2343,13 @@
 
     // ===== 相片工具 =====
     // 壓縮手機相片，避免 localStorage 太大
-    function compressImageFile(file, cb) {
+    function compressImageFile(file, cb, maxW = 720) {
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const scale = Math.min(1, 720 / img.width);
+          const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -2118,6 +2405,151 @@
         syncSchedulePush();
       }
     }
+    // 相片放大：撳相 = 全螢幕；再撳 = 放大 2 倍（可拖動睇細節）；撳旁邊 / ✕ 關閉
+    (function setupLightbox() {
+      const box = document.getElementById('lightbox'), sc = document.getElementById('lb-scroll'), im = document.getElementById('lb-img');
+      const close = () => { box.classList.remove('open'); sc.classList.remove('zoomed'); im.removeAttribute('src'); };
+      document.addEventListener('click', e => {
+        const t = e.target.closest('img.stop-thumb, img.wish-thumb, #edit-img-preview img');
+        if (!t || !t.getAttribute('src')) return;
+        e.preventDefault();
+        im.src = t.getAttribute('src');
+        document.getElementById('lb-cap').textContent = (t.alt || '') + (t.alt ? ' · ' : '') + '撳相放大 / 縮細，撳旁邊關閉';
+        sc.classList.remove('zoomed');
+        box.classList.add('open');
+        sc.scrollTo(0, 0);
+      });
+      im.addEventListener('click', e => { e.stopPropagation(); sc.classList.toggle('zoomed'); });
+      sc.addEventListener('click', e => { if (e.target === sc) close(); });
+      document.getElementById('lb-close').addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    })();
+
+
+    // ===== 📲 主畫面圖示：用 canvas 即場畫，設做 apple-touch-icon（加入主畫面時 iOS 會讀）=====
+    const ICON_KEY = 'kyushu_app_icon';
+    const ICON_SVGS = {
+      aso: { label: '阿蘇日出', svg: `<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48A"/><stop offset=".55" stop-color="#FF7E8B"/><stop offset="1" stop-color="#7A4FA3"/></linearGradient></defs><rect width="180" height="180" fill="url(#a)"/><circle cx="90" cy="92" r="30" fill="#FFF3D1" opacity=".95"/><path d="M0 150 L48 98 L68 116 L92 76 L118 112 L140 96 L180 150 V180 H0Z" fill="#4A2F5C"/><path d="M92 76 L104 94 L96 90 L90 98 L82 90 L78 92Z" fill="#fff" opacity=".9"/><path d="M0 160 Q45 140 90 156 T180 150 V180 H0Z" fill="#2E1D3D"/><circle cx="94" cy="62" r="7" fill="#fff" opacity=".7"/><circle cx="104" cy="50" r="5" fill="#fff" opacity=".55"/><circle cx="112" cy="40" r="3.5" fill="#fff" opacity=".4"/>` },
+      onsen: { label: '溫泉', svg: `<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A5C"/><stop offset="1" stop-color="#4B6CB7"/></linearGradient></defs><rect width="180" height="180" fill="url(#b)"/><circle cx="140" cy="38" r="15" fill="#FFF3C4"/><circle cx="147" cy="33" r="13" fill="#2A3C78"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="6" opacity=".85"><path d="M62 108 C48 92 76 82 62 62 C54 52 62 44 66 40"/><path d="M90 108 C76 92 104 82 90 62 C82 52 90 44 94 40"/><path d="M118 108 C104 92 132 82 118 62 C110 52 118 44 122 40"/></g><path d="M28 118 H152 Q148 156 90 158 Q32 156 28 118Z" fill="#F4EBDD"/><path d="M34 122 H146 Q142 150 90 152 Q38 150 34 122Z" fill="#6EC6E6"/><ellipse cx="90" cy="124" rx="48" ry="6" fill="#B8E7F5"/>` },
+      drive: { label: '自駕', svg: `<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3F4"/><stop offset="1" stop-color="#FFF1D6"/></linearGradient></defs><rect width="180" height="180" fill="url(#c)"/><circle cx="130" cy="48" r="18" fill="#FFD166"/><path d="M0 104 L40 70 L70 96 L100 62 L140 100 L180 80 V120 H0Z" fill="#5C9E8F"/><rect y="100" width="180" height="80" fill="#6BAF6A"/><path d="M78 104 H102 L168 180 H12Z" fill="#4A4A55"/><g fill="#FFF"><path d="M88 112 h4 l1.5 10 h-7z"/><path d="M87 132 h6 l2.5 16 h-11z"/><path d="M85 158 h10 l4 22 h-18z"/></g>` },
+      hanko: { label: '九州印', svg: `<rect width="180" height="180" fill="#F4E9D8"/><g transform="rotate(-6 90 90)"><rect x="30" y="30" width="120" height="120" rx="18" fill="#C8382E"/><rect x="38" y="38" width="104" height="104" rx="12" fill="none" stroke="#F4E9D8" stroke-width="3"/><text x="90" y="98" text-anchor="middle" font-size="46" font-weight="900" fill="#F4E9D8" font-family="'Noto Serif TC','Songti TC','PMingLiU',serif">九州</text><text x="90" y="128" text-anchor="middle" font-size="16" letter-spacing="4" fill="#F4E9D8" font-family="sans-serif">KYUSHU</text></g>` },
+      snow: { label: '雪花', svg: `<defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FD8FF"/><stop offset="1" stop-color="#4C7DDB"/></linearGradient></defs><rect width="180" height="180" fill="url(#d)"/><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><g id="arm"><path d="M90 28 V152"/><path d="M90 52 L72 40 M90 52 L108 40 M90 128 L72 140 M90 128 L108 140"/></g><use href="#arm" transform="rotate(60 90 90)"/><use href="#arm" transform="rotate(120 90 90)"/></g><circle cx="38" cy="40" r="4" fill="#fff" opacity=".8"/><circle cx="150" cy="34" r="3" fill="#fff" opacity=".7"/><circle cx="148" cy="146" r="5" fill="#fff" opacity=".7"/><circle cx="30" cy="140" r="3" fill="#fff" opacity=".8"/>` },
+      sakura: { label: '櫻花', svg: `<defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD6E4"/><stop offset="1" stop-color="#F48FB1"/></linearGradient></defs><rect width="180" height="180" fill="url(#e)"/><g transform="translate(90 90)" fill="#fff"><g id="pt"><path d="M0 -6 C-26 -30 -20 -58 0 -62 C20 -58 26 -30 0 -6Z"/><path d="M0 -62 L-4 -52 L4 -52Z" fill="#F48FB1"/></g><use href="#pt" transform="rotate(72)"/><use href="#pt" transform="rotate(144)"/><use href="#pt" transform="rotate(216)"/><use href="#pt" transform="rotate(288)"/><circle r="9" fill="#FFC857"/></g><circle cx="34" cy="32" r="5" fill="#fff" opacity=".7"/><circle cx="150" cy="150" r="6" fill="#fff" opacity=".6"/>` }
+    };
+    const ICON_COLORS = ['#F48FB1', '#FF8A5B', '#F2B84B', '#5CC6A8', '#4C7DDB', '#9C8CF0', '#3D312E', '#B8893F'];
+    let appIcon = { id: 'aso', emoji: '🚗', bg: '#4C7DDB', name: '' };
+    try { appIcon = { ...appIcon, ...(JSON.parse(localStorage.getItem(ICON_KEY)) || {}) }; } catch (e) {}
+    const iconCache = {};
+
+    function svgToPng(inner) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = c.height = 180;
+          c.getContext('2d').drawImage(img, 0, 0, 180, 180);
+          try { res(c.toDataURL('image/png')); } catch (e) { res(''); }
+        };
+        img.onerror = () => res('');
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 180" width="180" height="180">${inner}</svg>`);
+      });
+    }
+    function emojiIconPng(emoji, bg) {
+      const c = document.createElement('canvas'); c.width = c.height = 180;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 180, 180);
+      grad.addColorStop(0, bg); grad.addColorStop(1, shade(bg, -28));
+      g.fillStyle = grad; g.fillRect(0, 0, 180, 180);
+      g.font = '104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(emoji || '🚗', 90, 98);
+      return c.toDataURL('image/png');
+    }
+    function shade(hex, amt) {
+      const n = parseInt(hex.slice(1), 16);
+      const f = v => Math.max(0, Math.min(255, v + amt));
+      return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+    async function coverIconPng() {
+      const url = (state.cover || autoCover() || '');
+      if (!url) return '';
+      return new Promise(res => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas'); c.width = c.height = 180;
+            const g = c.getContext('2d');
+            const m = Math.min(img.width, img.height);
+            g.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 180, 180);
+            const gr = g.createLinearGradient(0, 100, 0, 180); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.6)');
+            g.fillStyle = gr; g.fillRect(0, 100, 180, 80);
+            g.fillStyle = '#fff'; g.font = '900 34px "Noto Serif TC","Songti TC",serif'; g.textAlign = 'center';
+            g.fillText('九州', 90, 160);
+            res(c.toDataURL('image/png'));
+          } catch (e) { res(''); }
+        };
+        img.onerror = () => res('');
+        img.src = url;
+      });
+    }
+    async function iconPng(id) {
+      if (id === 'emoji') return emojiIconPng(appIcon.emoji, appIcon.bg);
+      if (id === 'cover') return coverIconPng();
+      if (iconCache[id]) return iconCache[id];
+      const d = ICON_SVGS[id] ? await svgToPng(ICON_SVGS[id].svg) : '';
+      if (d) iconCache[id] = d;
+      return d;
+    }
+    async function applyAppIcon() {
+      let d = await iconPng(appIcon.id);
+      if (!d) d = await iconPng('aso');
+      if (d) {
+        ['apple-touch-icon', 'icon'].forEach(rel => {
+          let l = document.querySelector(`link[rel="${rel}"]`);
+          if (!l) { l = document.createElement('link'); l.rel = rel; document.head.appendChild(l); }
+          l.href = d;
+          if (rel === 'apple-touch-icon') l.setAttribute('sizes', '180x180');
+        });
+        const dl = document.getElementById('icon-download'); if (dl) dl.href = d;
+      }
+      let m = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (!m) { m = document.createElement('meta'); m.name = 'apple-mobile-web-app-title'; document.head.appendChild(m); }
+      m.content = appIcon.name || '九州手帳';
+      return d;
+    }
+    async function renderIconPicker() {
+      const grid = document.getElementById('icon-grid');
+      if (!grid) return;
+      const all = [...Object.keys(ICON_SVGS), 'cover', 'emoji'];
+      const labels = { cover: '封面相', emoji: '自訂' };
+      const pngs = await Promise.all(all.map(id => iconPng(id)));
+      const ids = all.filter((id, i) => pngs[i]);   // 冇封面相就唔顯示「封面相」
+      const imgs = pngs.filter(Boolean);
+      grid.innerHTML = ids.map((id, i) => `<button class="icon-tile ${appIcon.id === id ? 'on' : ''}" data-icon="${id}">${imgs[i] ? `<img src="${imgs[i]}" alt="" />` : '<img alt="" style="background:#eee" />'}<span>${(ICON_SVGS[id] && ICON_SVGS[id].label) || labels[id]}</span></button>`).join('');
+      grid.querySelectorAll('[data-icon]').forEach(b => b.addEventListener('click', async () => {
+        appIcon.id = b.dataset.icon;
+        if (appIcon.id === 'cover' && !(await iconPng('cover'))) { showToast('封面相暫時用唔到（要自己上載過封面相，或者揀其他圖示）'); appIcon.id = 'aso'; }
+        saveIcon();
+      }));
+      document.getElementById('icon-colors').innerHTML = ICON_COLORS.map(c => `<button type="button" data-ic="${c}" class="${appIcon.bg === c ? 'on' : ''}" style="background:${c}"></button>`).join('');
+      document.querySelectorAll('#icon-colors [data-ic]').forEach(b => b.addEventListener('click', () => { appIcon.bg = b.dataset.ic; appIcon.id = 'emoji'; saveIcon(); }));
+      document.getElementById('icon-emoji').value = appIcon.emoji;
+      document.getElementById('icon-name').value = appIcon.name;
+    }
+    function saveIcon() {
+      try { localStorage.setItem(ICON_KEY, JSON.stringify(appIcon)); } catch (e) {}
+      applyAppIcon();
+      renderIconPicker();
+      showToast('已更新圖示 📲（記得重新加入主畫面）');
+    }
+    document.getElementById('icon-emoji').addEventListener('change', e => {
+      const v = Array.from(e.target.value.trim())[0];
+      if (v) { appIcon.emoji = e.target.value.trim().slice(0, 4); appIcon.id = 'emoji'; saveIcon(); }
+    });
+    document.getElementById('icon-name').addEventListener('change', e => { appIcon.name = e.target.value.trim(); saveIcon(); });
+    applyAppIcon();
+    renderIconPicker();
+
     // 幫現有行程／許願池全部補相（只補冇相嘅；force = 連試過嘅都再試）
     let backfilling = false;
     async function backfillPhotos(force) {
@@ -2191,7 +2623,7 @@
             ${WISH_TABS.map(([k, l]) => `<button class="wish-tab ${wishTab === k ? 'on' : ''}" data-wtab="${k}">${l}${k === 'all' ? '' : ' ' + cnt[k]}</button>`).join('')}
           </div>
           <form class="wish-add" id="wish-add-form">
-            <label class="card-btn edit-btn wish-cam" title="加相片">${wishPendingImg ? `<img src="${wishPendingImg}" alt="" />` : '📷'}<input type="file" accept="image/*" id="wish-add-photo" hidden /></label>
+            <label class="card-btn edit-btn wish-cam" title="加相片">${wishPendingImg ? `<img src="${wishPendingImg}" alt="" />` : '📷'}<input type="file" accept="image/*" id="wish-add-photo" class="vh" /></label>
             <input type="text" id="wish-add-input" placeholder="${wishTab === 'shop' ? '想買咩？打名就加' : wishTab === 'food' ? '想食咩？打名就加' : '想去邊？打名就加'}" autocomplete="off" />
             <button type="submit" class="card-btn edit-btn">＋</button>
           </form>
@@ -2205,7 +2637,7 @@
                 </div>
                 ${w.img ? `<img class="wish-thumb" src="${escapeHtml(w.img)}" alt="" loading="lazy" />` : ''}
                 <div class="wish-btns">
-                  <label class="card-btn edit-btn wish-cam-btn">📷 ${w.img ? '換相' : '加相'}<input type="file" accept="image/*" data-wish-photo="${escapeHtml(w.id)}" hidden /></label>
+                  <label class="card-btn edit-btn wish-cam-btn">📷 ${w.img ? '換相' : '加相'}<input type="file" accept="image/*" data-wish-photo="${escapeHtml(w.id)}" class="vh" /></label>
                   ${w.img ? '' : `<button class="card-btn" data-wish-find="${escapeHtml(w.id)}">🔎 搵相</button>`}
                   <button class="card-btn edit-btn" data-wish-add="${i}">➕ Day ${activeDayIdx + 1}</button>
                   <button class="card-btn del-btn" data-wish-del="${i}">🗑️</button>
@@ -2313,7 +2745,7 @@
       let lastY = e.clientY, lastX = e.clientX;
       dragActive = true;
       try { target.setPointerCapture(e.pointerId); } catch (err) {}
-      const topEdge = document.querySelector('.app-header').offsetHeight + 30;
+      const topEdge = document.getElementById('sticky-bar').offsetHeight + 30;
       const bottomEdge = () => window.innerHeight - document.querySelector('.bottom-nav').offsetHeight - 30;
       const tick = () => {
         if (!dragActive) return;
@@ -2647,6 +3079,7 @@
       const file = e.target.files[0];
       if (!file) return;
       compressImageFile(file, dataUrl => {
+        document.getElementById('edit-img-url').value = '';   // 網址欄一定要清，否則舊網址會壓住新相
         document.getElementById('modal-edit').dataset.pendingImg = dataUrl;
         document.getElementById('edit-img-preview').innerHTML = `<img src="${dataUrl}" style="width:100%; max-height:140px; object-fit:cover; border-radius:10px;" />`;
       });
@@ -2672,11 +3105,17 @@
       }
     });
 
+    // 手動改／清空網址 = 唔再用之前揀嘅相
+    document.getElementById('edit-img-url').addEventListener('input', () => {
+      document.getElementById('modal-edit').dataset.pendingImg = '';
+      const u = document.getElementById('edit-img-url').value.trim();
+      document.getElementById('edit-img-preview').innerHTML = u ? `<img src="${escapeHtml(u)}" style="width:100%; max-height:140px; object-fit:cover; border-radius:10px;" />` : '';
+    });
     document.getElementById('form-edit').addEventListener('submit', e => {
       e.preventDefault();
       const id = document.getElementById('edit-id').value;
       const urlVal = document.getElementById('edit-img-url').value.trim();
-      const img = urlVal || document.getElementById('modal-edit').dataset.pendingImg || '';
+      const img = document.getElementById('modal-edit').dataset.pendingImg || urlVal || '';
       const stopData = {
         id: id || 's_' + Date.now(),
         cat: document.getElementById('edit-cat').value,
@@ -3257,26 +3696,22 @@
     // ===== 🎨 外觀：主題色 + 背景（只存喺呢部手機）=====
     const UI_PREFS_KEY = 'kyushu_ui_prefs';
     const UI_BG_KEY = 'kyushu_ui_bg';
-    const THEMES = {
-      sakura: { label: '🌸 櫻花粉', accent: '#F48FB1', dark: '#D86A92', soft: '#FFF0F5', light: '#FF9EBB', bg: '#FFF9F5', dot: '#F3DFD6' },
-      peach:  { label: '🍑 蜜桃橙', accent: '#FF9F6B', dark: '#E07B45', soft: '#FFF1E8', light: '#FFB98F', bg: '#FFFAF4', dot: '#F3E0CF' },
-      mint:   { label: '🌿 薄荷綠', accent: '#5CC6A8', dark: '#35A082', soft: '#E9F8F3', light: '#86DCC3', bg: '#F6FCF9', dot: '#D5EDE4' },
-      berry:  { label: '🫐 藍莓紫', accent: '#9C8CF0', dark: '#7563D6', soft: '#F0EDFF', light: '#B9ADFA', bg: '#FAF9FF', dot: '#E0DCF5' }
-    };
+    // ===== 風格模板：每個模板 = 配色 + 字體 + 方塊形狀（只存喺呢部手機）=====
+    const STYLE_BASE = {"--bg": "#FFF9F5", "--paper": "#FFFFFF", "--ink": "#3D312E", "--muted": "#8C7A74", "--border": "#F2E4DC", "--accent": "#F48FB1", "--accent-dark": "#D86A92", "--accent-soft": "#FFF0F5", "--accent-light": "#FF9EBB", "--dot": "#F3DFD6", "--on-accent": "#FFFFFF", "--sight": "#FFE4EC", "--sight-border": "#F8BBD0", "--sight-text": "#B83B68", "--food": "#FFF0D9", "--food-border": "#FFD394", "--food-text": "#B5630A", "--shop": "#E8E4FF", "--shop-border": "#C5BAFF", "--shop-text": "#5642B8", "--hotel": "#E0F5EE", "--hotel-border": "#9EE0CA", "--hotel-text": "#1B7A5E", "--cat-sight": "#F48FB1", "--cat-food": "#FFB74D", "--cat-shop": "#9575CD", "--cat-hotel": "#4DB6AC", "--shadow": "0 6px 20px rgba(96, 62, 52, 0.08)", "--radius": "20px", "--bw": "1.5px", "--btn-r": "999px", "--btn-fw": "700", "--chip-bs": "dashed", "--chip-r": "16px", "--chip-bw": "2px", "--badge-bg": "#3D312E", "--badge-fg": "#FFFFFF", "--badge-r": "10px", "--badge-bd": "0px solid transparent", "--line": "#F5B8CC", "--tag-r": "999px", "--card-btn-r": "12px", "--leg-bs": "dashed", "--leg-bd": "#E9CFC4", "--tab-r": "14px", "--tab-bg": "#FFFFFF", "--tab-bd": "#F2E4DC", "--font-body": "'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--font-head": "'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--head-fw": "700", "--head-ls": "0", "--hero-grad": "linear-gradient(160deg,#FFD1DF 0%,#F48FB1 42%,#C75C86 100%)", "--eb-bg": "#FFF5F8", "--eb-bd": "#FAD2E1", "--eb-fg": "#B83B68", "--mapb-bg": "#F0F9FF", "--mapb-bd": "#BAE6FD", "--mapb-fg": "#0369A1", "--nearb-bg": "#FFF7E6", "--nearb-bd": "#FFD394", "--nearb-fg": "#A85B06", "--wish-bg": "#FFFDF5", "--wish-bd": "#FFD394", "--xhs-grad": "linear-gradient(135deg,#FF8FA3,#FF5C7A)"};
+    const STYLES = {"girly": {"label": "🌸 少女風", "desc": "粉嫩圓角 · 點點底紋（預設）", "pattern": "dots", "v": {}}, "kyoto": {"label": "🏯 京都和風", "desc": "米色金棕 · 襯線標題", "pattern": "plain", "v": {"--bg": "#F6F0E6", "--paper": "#FFFDF9", "--ink": "#2E2621", "--muted": "#8F7F70", "--border": "#E9DEC9", "--accent": "#B8893F", "--accent-dark": "#8F6A2B", "--accent-soft": "#F6EDDC", "--accent-light": "#CDA55F", "--dot": "#E8DCC8", "--sight": "#F6E4E1", "--sight-border": "#E5BDB7", "--sight-text": "#9B4A42", "--food": "#F8EBCF", "--food-border": "#E5C98E", "--food-text": "#8F6217", "--shop": "#E9E5F1", "--shop-border": "#CBC3E0", "--shop-text": "#5B4F8A", "--hotel": "#E0EDE6", "--hotel-border": "#B2D3C3", "--hotel-text": "#2E6A54", "--cat-sight": "#C0675F", "--cat-food": "#D9A441", "--cat-shop": "#8573B8", "--cat-hotel": "#4F9C84", "--shadow": "0 4px 18px rgba(120,88,40,.09)", "--radius": "18px", "--bw": "1px", "--btn-fw": "600", "--chip-bs": "solid", "--chip-r": "14px", "--chip-bw": "1px", "--badge-bg": "#3A2E26", "--line": "#D9BE8A", "--leg-bd": "#E4D3B2", "--tab-bg": "transparent", "--tab-bd": "transparent", "--font-body": "'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--font-head": "'Noto Serif TC', 'Songti TC', 'PMingLiU', 'Noto Serif CJK TC', serif", "--hero-grad": "linear-gradient(160deg,#E2C28E 0%,#B8893F 40%,#5E4126 100%)", "--eb-bg": "#FBF5E8", "--eb-bd": "#E8D8B6", "--eb-fg": "#8F6A2B", "--mapb-bg": "#EEF4F1", "--mapb-bd": "#CBDFD6", "--mapb-fg": "#2E6A54", "--nearb-bg": "#FAF1DF", "--nearb-bd": "#EBD6A4", "--nearb-fg": "#8F6217", "--wish-bg": "#FBF6EC", "--wish-bd": "#D9BE8A", "--xhs-grad": "linear-gradient(135deg,#CDA55F,#A87B33)"}}, "modern": {"label": "🖤 摩登簡約", "desc": "冷白寶藍 · 利落細線", "pattern": "plain", "v": {"--bg": "#F4F5F7", "--paper": "#FFFFFF", "--ink": "#0F172A", "--muted": "#64748B", "--border": "#E2E8F0", "--accent": "#2F54EB", "--accent-dark": "#1D3FC4", "--accent-soft": "#EAEFFE", "--accent-light": "#5B7BFF", "--dot": "#E2E8F0", "--sight": "#FDECEC", "--sight-border": "#F8C9C9", "--sight-text": "#B42318", "--food": "#FEF3D8", "--food-border": "#F6DE9B", "--food-text": "#93580A", "--shop": "#ECEBFE", "--shop-border": "#CDCBFA", "--shop-text": "#4338CA", "--hotel": "#DDF5EA", "--hotel-border": "#A9E3C9", "--hotel-text": "#067647", "--cat-sight": "#E5484D", "--cat-food": "#F5A524", "--cat-shop": "#6E56CF", "--cat-hotel": "#12A594", "--shadow": "0 1px 2px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04)", "--radius": "14px", "--bw": "1px", "--btn-r": "10px", "--btn-fw": "600", "--chip-bs": "solid", "--chip-r": "12px", "--chip-bw": "1px", "--badge-bg": "#0F172A", "--badge-r": "8px", "--line": "#CBD5E1", "--tag-r": "6px", "--card-btn-r": "10px", "--leg-bs": "solid", "--leg-bd": "#E2E8F0", "--tab-r": "10px", "--font-body": "'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--font-head": "'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--head-fw": "800", "--head-ls": "-0.02em", "--hero-grad": "linear-gradient(150deg,#1E293B 0%,#2F54EB 100%)", "--eb-bg": "#EAEFFE", "--eb-bd": "#CDD8FB", "--eb-fg": "#1D3FC4", "--mapb-bg": "#F1F5F9", "--mapb-bd": "#E2E8F0", "--mapb-fg": "#334155", "--nearb-bg": "#F1F5F9", "--nearb-bd": "#E2E8F0", "--nearb-fg": "#334155", "--wish-bg": "#F8FAFC", "--wish-bd": "#CBD5E1", "--xhs-grad": "linear-gradient(135deg,#5B7BFF,#2F54EB)"}}, "neo": {"label": "🟨 街頭粗框", "desc": "黑粗邊 · 硬陰影 · 撞色", "pattern": "plain", "v": {"--bg": "#FFF7E0", "--paper": "#FFFFFF", "--ink": "#111111", "--muted": "#5B5B5B", "--border": "#111111", "--on-accent": "#111111", "--accent": "#FFC900", "--accent-dark": "#7A5C00", "--accent-soft": "#FFF1B8", "--accent-light": "#FFD84D", "--dot": "#F0DFA8", "--sight": "#FFC6E6", "--sight-border": "#111111", "--sight-text": "#111111", "--food": "#FFE27A", "--food-border": "#111111", "--food-text": "#111111", "--shop": "#D9C8FF", "--shop-border": "#111111", "--shop-text": "#111111", "--hotel": "#B8F2D6", "--hotel-border": "#111111", "--hotel-text": "#111111", "--cat-sight": "#FF6FB5", "--cat-food": "#FFC900", "--cat-shop": "#8E6CFF", "--cat-hotel": "#1FC98E", "--shadow": "4px 4px 0 #111111", "--radius": "14px", "--bw": "2.5px", "--btn-r": "12px", "--btn-fw": "800", "--chip-bs": "solid", "--chip-r": "14px", "--chip-bw": "2.5px", "--badge-bg": "#FFC900", "--badge-fg": "#111111", "--badge-r": "8px", "--badge-bd": "2px solid #111111", "--line": "#111111", "--tag-r": "8px", "--card-btn-r": "10px", "--leg-bs": "solid", "--leg-bd": "#111111", "--tab-r": "12px", "--tab-bg": "#FFFFFF", "--tab-bd": "#111111", "--font-body": "'Space Grotesk', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--font-head": "'Space Grotesk', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--head-fw": "900", "--head-ls": "-0.01em", "--hero-grad": "linear-gradient(135deg,#FFC900 0%,#FF6FB5 100%)", "--eb-bg": "#FFF1B8", "--eb-bd": "#111111", "--eb-fg": "#111111", "--mapb-bg": "#D9F3FF", "--mapb-bd": "#111111", "--mapb-fg": "#111111", "--nearb-bg": "#FFE27A", "--nearb-bd": "#111111", "--nearb-fg": "#111111", "--wish-bg": "#FFFBEA", "--wish-bd": "#111111", "--xhs-grad": "linear-gradient(135deg,#FF6FB5,#8E6CFF)"}}, "morandi": {"label": "☁️ 莫蘭迪柔光", "desc": "霧粉灰調 · 超圓潤", "pattern": "plain", "v": {"--bg": "#F3EFEA", "--paper": "#FBF9F6", "--ink": "#4A433E", "--muted": "#9A8F86", "--border": "#E6DED5", "--accent": "#B88C8C", "--accent-dark": "#8F6767", "--accent-soft": "#F1E5E3", "--accent-light": "#D2A9A9", "--dot": "#E6DED5", "--sight": "#EBD9D6", "--sight-border": "#D6B8B3", "--sight-text": "#8A5A57", "--food": "#EEE2CC", "--food-border": "#D9C6A0", "--food-text": "#85692F", "--shop": "#E0DDE9", "--shop-border": "#C4BED6", "--shop-text": "#5E5883", "--hotel": "#DCE6DE", "--hotel-border": "#B5CCB9", "--hotel-text": "#4D6B55", "--cat-sight": "#C99A97", "--cat-food": "#D6B77A", "--cat-shop": "#9C94BD", "--cat-hotel": "#86A890", "--shadow": "0 10px 30px rgba(120,100,85,.12)", "--radius": "24px", "--bw": "1px", "--btn-fw": "600", "--chip-bs": "solid", "--chip-r": "18px", "--chip-bw": "1px", "--badge-bg": "#6B5F57", "--line": "#D9C8BD", "--card-btn-r": "14px", "--leg-bs": "dotted", "--leg-bd": "#D9C8BD", "--tab-bg": "#FBF9F6", "--tab-r": "999px", "--font-body": "'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--font-head": "'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--hero-grad": "linear-gradient(160deg,#E8D5D0 0%,#B88C8C 45%,#7C6A64 100%)", "--eb-bg": "#F1E5E3", "--eb-bd": "#E3CDCA", "--eb-fg": "#8F6767", "--mapb-bg": "#E6EEE8", "--mapb-bd": "#C9DACD", "--mapb-fg": "#4D6B55", "--nearb-bg": "#F2E8D3", "--nearb-bd": "#E2D2AD", "--nearb-fg": "#85692F", "--wish-bg": "#F8F3EC", "--wish-bd": "#D9C8BD", "--xhs-grad": "linear-gradient(135deg,#C99A97,#A87474)"}}, "forest": {"label": "🌲 森林露營", "desc": "苔綠燕麥 · 自然大圓角", "pattern": "plain", "v": {"--bg": "#F1F3EA", "--paper": "#FCFDF8", "--ink": "#2D3A2E", "--muted": "#7A8776", "--border": "#DCE3CF", "--accent": "#5E7B4E", "--accent-dark": "#3F5A33", "--accent-soft": "#E6EDD9", "--accent-light": "#7E9A6D", "--dot": "#DCE3CF", "--sight": "#F1DED6", "--sight-border": "#E1BDAE", "--sight-text": "#8E4F3A", "--food": "#F4E8C6", "--food-border": "#E3CF8E", "--food-text": "#7B5E12", "--shop": "#E5E1F0", "--shop-border": "#C7BFDF", "--shop-text": "#54497F", "--hotel": "#D9EBE0", "--hotel-border": "#A8CDB5", "--hotel-text": "#2F6B48", "--cat-sight": "#C97B63", "--cat-food": "#D9A93E", "--cat-shop": "#8A79B5", "--cat-hotel": "#4E9A74", "--shadow": "0 4px 14px rgba(60,80,50,.10)", "--radius": "26px", "--chip-bs": "solid", "--chip-r": "20px", "--chip-bw": "1.5px", "--badge-bg": "#3F5A33", "--badge-r": "12px", "--line": "#A9BC96", "--card-btn-r": "14px", "--leg-bs": "dotted", "--leg-bd": "#B9C8A6", "--tab-r": "16px", "--hero-grad": "linear-gradient(160deg,#A9BC96 0%,#5E7B4E 50%,#2F4426 100%)", "--eb-bg": "#E6EDD9", "--eb-bd": "#C9D8B4", "--eb-fg": "#3F5A33", "--mapb-bg": "#E3EFF0", "--mapb-bd": "#BDD8DB", "--mapb-fg": "#2D6670", "--nearb-bg": "#F4E8C6", "--nearb-bd": "#E3CF8E", "--nearb-fg": "#7B5E12", "--wish-bg": "#F6F8EE", "--wish-bd": "#A9BC96", "--xhs-grad": "linear-gradient(135deg,#7E9A6D,#4C6A3C)"}}, "sunset": {"label": "🌅 夕陽漸層", "desc": "珊瑚紫橙 · 發光陰影", "pattern": "plain", "v": {"--bg": "#FFF5EF", "--paper": "#FFFFFF", "--ink": "#2B2140", "--muted": "#8A7F9E", "--border": "#F1E3E8", "--accent": "#FF6F61", "--accent-dark": "#D9483B", "--accent-soft": "#FFEDE8", "--accent-light": "#FF9A8B", "--dot": "#F6E1E4", "--sight": "#FFE1E6", "--sight-border": "#FFB8C4", "--sight-text": "#C2264B", "--food": "#FFEBD0", "--food-border": "#FFCB8A", "--food-text": "#B35A00", "--shop": "#EBE3FF", "--shop-border": "#C9B8FF", "--shop-text": "#5B3FC4", "--hotel": "#DDF6EE", "--hotel-border": "#A6E3CE", "--hotel-text": "#0E7A5C", "--cat-sight": "#FF6F91", "--cat-food": "#FFB75E", "--cat-shop": "#845EC2", "--cat-hotel": "#2FBFA0", "--shadow": "0 10px 28px rgba(132,94,194,.16)", "--radius": "24px", "--bw": "1px", "--btn-fw": "800", "--chip-bs": "solid", "--chip-r": "18px", "--chip-bw": "1px", "--badge-bg": "#2B2140", "--line": "#FFB3A8", "--card-btn-r": "14px", "--leg-bd": "#F3C9CF", "--tab-r": "999px", "--font-body": "'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--font-head": "'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif", "--head-fw": "800", "--hero-grad": "linear-gradient(135deg,#FFB75E 0%,#FF6F91 50%,#845EC2 100%)", "--eb-bg": "#FFEDE8", "--eb-bd": "#FFC9BF", "--eb-fg": "#D9483B", "--mapb-bg": "#EEE8FF", "--mapb-bd": "#D5C9FF", "--mapb-fg": "#5B3FC4", "--nearb-bg": "#FFEBD0", "--nearb-bd": "#FFCB8A", "--nearb-fg": "#B35A00", "--wish-bg": "#FFF8F2", "--wish-bd": "#FFB3A8", "--xhs-grad": "linear-gradient(135deg,#FF9A8B,#845EC2)"}}};
     const BG_DIMS = { soft: 0.88, mid: 0.76, clear: 0.6 };
-    let uiPrefs = { theme: 'sakura', pattern: 'dots', dim: 'mid' };
+    let uiPrefs = { style: 'girly', pattern: 'dots', dim: 'mid', v: 3 };
     try { uiPrefs = { ...uiPrefs, ...(JSON.parse(localStorage.getItem(UI_PREFS_KEY)) || {}) }; } catch (e) {}
+    // 風格模板上線：舊設定一次過回到預設嘅少女風（之後可以喺設定揀其他風格）
+    if (uiPrefs.v !== 3) { uiPrefs.style = 'girly'; uiPrefs.pattern = 'dots'; uiPrefs.v = 3; try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify(uiPrefs)); } catch (e) {} }
 
     function applyAppearance() {
-      const t = THEMES[uiPrefs.theme] || THEMES.sakura;
-      const root = document.documentElement.style;
-      root.setProperty('--accent', t.accent);
-      root.setProperty('--accent-dark', t.dark);
-      root.setProperty('--accent-soft', t.soft);
-      root.setProperty('--accent-light', t.light);
-      root.setProperty('--bg', t.bg);
-      root.setProperty('--dot', uiPrefs.pattern === 'plain' ? 'transparent' : t.dot);
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', t.bg);
+      const st = STYLES[uiPrefs.style] || STYLES.girly;
+      const vars = { ...STYLE_BASE, ...st.v };
+      const rs = document.documentElement.style;
+      Object.entries(vars).forEach(([k, v]) => rs.setProperty(k, k === '--dot' && uiPrefs.pattern === 'plain' ? 'transparent' : v));
+      document.documentElement.dataset.style = STYLES[uiPrefs.style] ? uiPrefs.style : 'girly';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', vars['--bg']);
 
       const layer = document.getElementById('bg-layer');
       const photo = localStorage.getItem(UI_BG_KEY);
@@ -3290,9 +3725,20 @@
       // body 自己嘅底色會遮住背景相，所以有相嗰陣要變透明
       document.body.classList.toggle('has-bg-photo', !!photo);
 
-      document.getElementById('theme-picker').innerHTML = Object.entries(THEMES).map(([id, th]) =>
-        `<button class="theme-chip ${id === uiPrefs.theme ? 'on' : ''}" data-theme="${id}" style="--c:${th.accent}">${th.label}</button>`).join('');
-      document.querySelectorAll('#theme-picker [data-theme]').forEach(b => b.addEventListener('click', () => setPref('theme', b.dataset.theme)));
+      document.getElementById('theme-picker').innerHTML = Object.entries(STYLES).map(([id, t]) => {
+        const v = { ...STYLE_BASE, ...t.v };
+        return `<button class="style-card ${id === uiPrefs.style ? 'on' : ''}" data-style-id="${id}">
+          <span class="sc-prev" style="background:${v['--bg']}"><i style="background:${v['--paper']};border:${v['--bw']} solid ${v['--border']};border-radius:${v['--chip-r']};box-shadow:${v['--shadow']}"><b style="background:${v['--accent']}"></b><em style="background:${v['--muted']}"></em></i></span>
+          <span class="sc-name">${t.label}</span><small>${t.desc}</small></button>`;
+      }).join('');
+      document.querySelectorAll('#theme-picker [data-style-id]').forEach(b => b.addEventListener('click', () => {
+        uiPrefs.style = b.dataset.styleId;
+        uiPrefs.pattern = STYLES[uiPrefs.style].pattern;
+        try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify(uiPrefs)); } catch (e) {}
+        applyAppearance();
+        renderAll();
+        showToast(`已換成「${STYLES[uiPrefs.style].label}」風格 ✨`);
+      }));
       document.querySelectorAll('#pattern-picker [data-pattern]').forEach(b => b.classList.toggle('on', b.dataset.pattern === uiPrefs.pattern));
       document.querySelectorAll('#dim-picker [data-dim]').forEach(b => b.classList.toggle('on', b.dataset.dim === uiPrefs.dim));
       document.getElementById('bg-photo-controls').style.display = photo ? '' : 'none';
@@ -3801,6 +4247,9 @@
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       document.getElementById(`view-${view}`).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      document.getElementById('day-tabs').style.display = view === 'timeline' ? '' : 'none';
+      if (view === 'overview') renderOverview();
+      window.scrollTo({ top: 0 });
       if (view === 'map') {
         setTimeout(initMapIfNeeded, 80);
       }
@@ -3809,6 +4258,126 @@
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
+
+    // ===== 🏯 京都風：封面、總覽 =====
+    const COVER_KEY = 'kyushu_cover';
+    function userCover() { return state.cover || ''; }
+    function autoCover() {
+      let any = '';
+      for (const d of state.days) for (const st of d.stops) {
+        if (!st.img) continue;
+        if (st.cat === 'sight') return st.img;
+        if (!any) any = st.img;
+      }
+      return any;
+    }
+    function renderHeroAndSummary() {
+      const uc = userCover(), url = uc || autoCover();
+      const bg = document.getElementById('hero-bg');
+      bg.style.backgroundImage = url ? `url("${url.replace(/"/g, '%22')}")` : '';
+      document.getElementById('hero').classList.toggle('has-cover', !!url);
+      document.getElementById('btn-hero-cover-reset').style.display = uc ? '' : 'none';
+      const n = state.days.length;
+      document.getElementById('sum-days').textContent = `${n}天${Math.max(0, n - 1)}晚`;
+      const f = state.days[0] && dayDate(state.days[0]), l = state.days[n - 1] && dayDate(state.days[n - 1]);
+      const wk = '日一二三四五六';
+      const fmt = (d, y) => (y ? d.getFullYear() + '.' : '') + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + `（${wk[d.getDay()]}）`;
+      document.getElementById('sum-range').textContent = (f && l) ? `${fmt(f, true)} – ${fmt(l, false)}` : (state.subtitle || '');
+    }
+    document.getElementById('btn-hero-cover').addEventListener('click', () => document.getElementById('hero-cover-file').click());
+    document.getElementById('hero-cover-file').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      compressImageFile(f, d => {
+        state.cover = d;
+        state.coverId = '';           // 等同步上傳後再派新 ID，另一部手機就會跟住換
+        saveState(syncRoom ? '已更新封面 🖼️，另一部手機會一齊換' : '已更新封面 🖼️');
+        renderHeroAndSummary();
+      }, 900);
+      e.target.value = '';
+    });
+    document.getElementById('btn-hero-cover-reset').addEventListener('click', () => {
+      state.cover = ''; state.coverId = '';
+      saveState('已改回自動封面（兩部手機一齊）');
+      renderHeroAndSummary();
+    });
+
+    const stripDayPrefix = t => String(t || '').replace(/^\s*Day\s*\d+\s*[·・\-–—:：]\s*/i, '');
+    const shortName = (n, m = 7) => { n = String(n || ''); return n.length > m ? n.slice(0, m) + '…' : n; };
+    const fmtMD = d => { const m = /^(\d{1,2})\/(\d{1,2})$/.exec(d.date || ''); return m ? String(m[1]).padStart(2, '0') + '.' + String(m[2]).padStart(2, '0') : (d.date || ''); };
+
+    function routeMapSvg() {
+      const pts = [];
+      state.days.forEach((d, di) => d.stops.forEach(st => { if (hasPos(st)) pts.push({ x: st.lng, y: st.lat, di }); }));
+      if (pts.length < 2) return '<div class="ov-map-empty">加咗有座標嘅行程，呢度就會畫出路線 🗺️</div>';
+      const W = 340, H = 150, P = 24;
+      const lat0 = pts.reduce((a, q) => a + q.y, 0) / pts.length, k = Math.cos(lat0 * Math.PI / 180);
+      const xs = pts.map(q => q.x * k), ys = pts.map(q => q.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const sc = Math.min((W - 2 * P) / Math.max(maxX - minX, 1e-6), (H - 2 * P) / Math.max(maxY - minY, 1e-6));
+      const ox = (W - (maxX - minX) * sc) / 2, oy = (H - (maxY - minY) * sc) / 2;
+      const P2 = pts.map(q => [ox + (q.x * k - minX) * sc, H - (oy + (q.y - minY) * sc)]);
+      const path = 'M' + P2.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L');
+      const dots = P2.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.2" class="ov-dot"/>`).join('');
+      const seen = new Set(), placed = [];
+      let pins = '';
+      pts.forEach((q, i) => {
+        if (seen.has(q.di)) return;
+        seen.add(q.di);
+        let [x, y] = P2[i];
+        const hit = (a, b) => placed.some(c => Math.hypot(c[0] - a, c[1] - b) < 19);
+        if (hit(x, y)) {
+          // 同一區嘅圖釘互相閃開，用細線連返原位
+          const bx = x, by = y;
+          for (let r = 20; r <= 44 && hit(x, y); r += 12) {
+            for (let a = 0; a < 360; a += 45) {
+              const nx = bx + r * Math.cos(a * Math.PI / 180), ny = by + r * Math.sin(a * Math.PI / 180);
+              if (nx > 10 && nx < W - 10 && ny > 10 && ny < H - 10 && !hit(nx, ny)) { x = nx; y = ny; break; }
+            }
+          }
+          pins += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="ov-lead"/>`;
+        }
+        placed.push([x, y]);
+        pins += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5" class="ov-pin"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" class="ov-pin-t">${q.di + 1}</text>`;
+      });
+      return `<svg class="ov-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="行程路線"><path d="${path}" class="ov-path"/>${dots}${pins}</svg>`;
+    }
+
+    function renderOverview() {
+      const el = document.getElementById('view-overview');
+      if (!el) return;
+      const n = state.days.length;
+      const total = state.days.reduce((a, d) => a + d.stops.length, 0);
+      const ti = todayDayIndex();
+      const rows = state.days.map((d, i) => {
+        const withImg = d.stops.find(st => st.img && st.cat === 'sight') || d.stops.find(st => st.img);
+        const first = d.stops[0];
+        const thumb = withImg
+          ? `<div class="ov-thumb" style="background-image:url('${String(withImg.img).replace(/'/g, '%27')}')"></div>`
+          : `<div class="ov-thumb ph ${first ? first.cat : ''}">${first ? (CAT_META[first.cat] || CAT_META.sight).emoji : '🧸'}</div>`;
+        const chain = d.stops.slice(0, 3).map(st => escapeHtml(shortName(st.name))).join(' › ') + (d.stops.length > 3 ? ' …' : '');
+        return `<button class="ov-day ${i === ti ? 'today' : ''}" data-i="${i}">
+          <div class="ov-date"><b>Day ${i + 1}</b><span>${escapeHtml(fmtMD(d))}</span></div>
+          ${thumb}
+          <div class="ov-info"><strong>${escapeHtml(stripDayPrefix(d.title)) || '未命名'}</strong><small>${chain || '仲未有行程'}</small></div>
+          ${i === ti ? '<span class="ov-today">今日</span>' : ''}<span class="ov-chev">›</span>
+        </button>`;
+      }).join('');
+      el.innerHTML = `
+        <button class="ov-card ov-route" id="ov-route">
+          <div class="ov-card-head"><div><h3>行程路線</h3><p>${total} 個行程點 · 撳入去睇 3D 地圖</p></div><span class="ov-chev">›</span></div>
+          ${routeMapSvg()}
+        </button>
+        <div class="ov-sec-head"><h3>每日行程</h3><span>${n}天${Math.max(0, n - 1)}晚 · 共${total}個地點</span></div>
+        <div class="ov-days">${rows}</div>`;
+      document.getElementById('ov-route').addEventListener('click', () => switchView('map'));
+      el.querySelectorAll('.ov-day').forEach(b => b.addEventListener('click', () => {
+        activeDayIdx = Number(b.dataset.i);
+        stopFly();
+        renderAll();
+        switchView('timeline');
+      }));
+    }
 
     function renderAll() {
       renderHeader();
@@ -3868,6 +4437,7 @@
       const u = {
         title: state.title || '',
         subtitle: state.subtitle || '',
+        cover: state.coverId || '',
         wishlist: (state.wishlist || []).map(cloudStop),
         dayOrder: state.days.map(d => d.id)
       };
@@ -3881,6 +4451,7 @@
       const u = {
         title: data.title || '',
         subtitle: data.subtitle || '',
+        cover: data.cover || '',
         wishlist: data.wishlist || [],
         dayOrder: data.dayOrder || []
       };
@@ -3952,6 +4523,14 @@
 
     // 新影嘅相：派一個雲端 ID 再上傳
     function syncUploadPhotos() {
+      if (isDataImg(state.cover) && !state.coverId && !syncPhotoSkip.has('__cover')) {
+        if (state.cover.length > 950000) { syncPhotoSkip.add('__cover'); showToast('封面相太大，另一部手機會睇唔到'); }
+        else {
+          state.coverId = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          fb.setDoc(fb.doc(fb.db, 'trips', syncRoom, 'photos', state.coverId), { data: state.cover })
+            .catch(() => showToast('封面上傳唔到，遲啲會再試'));
+        }
+      }
       allLocalStops().forEach(s => {
         if (!isDataImg(s.img) || s.imgId || syncPhotoSkip.has(s.id)) return;
         if (s.img.length > 950000) {
@@ -3968,6 +4547,18 @@
 
     // 對方影嘅相：喺雲端攞返落嚟
     function syncFetchPhotos() {
+      if (state.coverId && !state.cover && !syncPhotoFetching.has(state.coverId)) {
+        const cid = state.coverId;
+        syncPhotoFetching.add(cid);
+        fb.getDoc(fb.doc(fb.db, 'trips', syncRoom, 'photos', cid)).then(snap => {
+          syncPhotoFetching.delete(cid);
+          const data = snap.exists() ? snap.data().data : '';
+          if (!isDataImg(data) || state.coverId !== cid) return;
+          state.cover = data;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderHeroAndSummary();
+        }).catch(() => { syncPhotoFetching.delete(cid); });
+      }
       allLocalStops().forEach(s => {
         if (s.img || !s.imgId || syncPhotoFetching.has(s.imgId)) return;
         const pid = s.imgId;
@@ -4039,6 +4630,7 @@
         };
         if (take.title !== undefined) state.title = take.title;
         if (take.subtitle !== undefined) state.subtitle = take.subtitle;
+        if (take.cover !== undefined && take.cover !== (state.coverId || '')) { state.coverId = take.cover; state.cover = ''; }
         if (take.wishlist) state.wishlist = take.wishlist.map(toLocal);
         const byId = {};
         state.days.forEach(d => { byId[d.id] = d; });
@@ -4106,7 +4698,7 @@
         syncBase = null;
         syncUploadPhotos();
         const u = localUnits();
-        const docData = { v: 1, title: u.title, subtitle: u.subtitle, wishlist: u.wishlist, dayOrder: u.dayOrder, days: {}, updatedAt: fb.serverTimestamp() };
+        const docData = { v: 1, title: u.title, subtitle: u.subtitle, cover: u.cover, wishlist: u.wishlist, dayOrder: u.dayOrder, days: {}, updatedAt: fb.serverTimestamp() };
         u.dayOrder.forEach(id => { docData.days[id] = u['day:' + id]; });
         await fb.setDoc(syncDocRef(), docData);
         localStorage.setItem(SYNC_ROOM_KEY, syncRoom);
@@ -4216,7 +4808,12 @@
     applyAppearance();
     // 旅程期間打開，自動跳去今日
     if (todayDayIndex() >= 0) activeDayIdx = todayDayIndex();
+    try {
+      const legacy = localStorage.getItem(COVER_KEY);
+      if (legacy) { if (!state.cover) state.cover = legacy; localStorage.removeItem(COVER_KEY); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    } catch (e) {}
     renderAll();
+    switchView(todayDayIndex() >= 0 ? 'timeline' : 'overview');
     syncInit();
     // 開機後背景幫未有相嘅地點搵示意圖（每個地點只試一次）
     setTimeout(() => { backfillPhotos(false); }, 2500);
