@@ -1920,6 +1920,7 @@
       ]
     };
 
+    const COVER_KEY = 'kyushu_cover';   // 封面相獨立存放，唔會因為行程相片太多而存唔到
     let state = loadState();
     let activeDayIdx = 0;
     let activeView = 'timeline';
@@ -1952,8 +1953,23 @@
       return day && day.mode === 'transit' ? 'transit' : 'drive';
     }
 
+    // 儲存：封面相獨立一格；任何一格爆咗空間都唔會令成個 App 郁唔到
+    let storageWarned = false;
+    function persistState() {
+      let ok = true;
+      const { cover, ...rest } = state;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rest)); }
+      catch (e) {
+        ok = false;
+        if (!storageWarned) { storageWarned = true; showToast('⚠️ 手機儲存空間滿咗（相片太多），今次改動可能留唔低，建議刪走幾張相'); }
+      }
+      try { if (cover) localStorage.setItem(COVER_KEY, cover); else localStorage.removeItem(COVER_KEY); }
+      catch (e) { showToast('封面相太大，今次可以用，但重開 App 會消失，請換細啲嘅相'); }
+      return ok;
+    }
+
     function saveState(msg = '已自動儲存 ✨') {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      persistState();
       showToast(msg);
       syncSchedulePush();
     }
@@ -2401,7 +2417,7 @@
         saveState(`已自動加咗「${cur.name}」示意圖 📷`);
         renderAll();
       } else {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        persistState();
         syncSchedulePush();
       }
     }
@@ -2570,7 +2586,7 @@
       }
       backfilling = false;
       if (n) { saveState(`已幫 ${n} 個地點補咗示意圖 📷`); renderAll(); }
-      else { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} syncSchedulePush(); }
+      else { persistState(); syncSchedulePush(); }
       return n;
     }
     function googleImageSearch(st) {
@@ -4260,7 +4276,6 @@
     });
 
     // ===== 🏯 京都風：封面、總覽 =====
-    const COVER_KEY = 'kyushu_cover';
     function userCover() { return state.cover || ''; }
     function autoCover() {
       let any = '';
@@ -4542,7 +4557,7 @@
         fb.setDoc(fb.doc(fb.db, 'trips', syncRoom, 'photos', s.imgId), { data: s.img })
           .catch(() => showToast('相片上傳唔到，遲啲會再試'));
       });
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      persistState();
     }
 
     // 對方影嘅相：喺雲端攞返落嚟
@@ -4555,7 +4570,7 @@
           const data = snap.exists() ? snap.data().data : '';
           if (!isDataImg(data) || state.coverId !== cid) return;
           state.cover = data;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          persistState();
           renderHeroAndSummary();
         }).catch(() => { syncPhotoFetching.delete(cid); });
       }
@@ -4570,7 +4585,7 @@
           let hit = false;
           allLocalStops().forEach(x => { if (x.imgId === pid && !x.img) { x.img = data; hit = true; } });
           if (!hit) return;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          persistState();
           if (!dragActive) renderTimeline();
         }).catch(() => { syncPhotoFetching.delete(pid); });
       });
@@ -4646,7 +4661,7 @@
         normalizeState(state);
         const ai = state.days.findIndex(d => d.id === activeId);
         activeDayIdx = ai >= 0 ? ai : Math.min(activeDayIdx, state.days.length - 1);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        persistState();
         renderHeader();
         renderTimeline();
         if (activeView === 'map') renderMapData(false);
@@ -4808,10 +4823,7 @@
     applyAppearance();
     // 旅程期間打開，自動跳去今日
     if (todayDayIndex() >= 0) activeDayIdx = todayDayIndex();
-    try {
-      const legacy = localStorage.getItem(COVER_KEY);
-      if (legacy) { if (!state.cover) state.cover = legacy; localStorage.removeItem(COVER_KEY); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    } catch (e) {}
+    try { if (!state.cover) state.cover = localStorage.getItem(COVER_KEY) || ''; } catch (e) {}
     renderAll();
     switchView(todayDayIndex() >= 0 ? 'timeline' : 'overview');
     syncInit();
