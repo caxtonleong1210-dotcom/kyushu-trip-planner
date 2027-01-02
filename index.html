@@ -1498,6 +1498,25 @@
     .wish-btns { grid-column: auto; display: flex; flex-wrap: wrap; gap: 6px; }
     .wish-btns .card-btn { flex: 1 1 auto; white-space: nowrap; }
     .wish-card { margin-top: 0; }
+
+    /* ===== 定位 / AI 背景處理 ===== */
+    .xhs-manual { margin-top: 12px; border: 1px dashed var(--border); border-radius: 12px; padding: 8px 12px; }
+    .xhs-manual summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent-dark); }
+    .xhs-manual textarea { width: 100%; box-sizing: border-box; }
+    .xhs-geo { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+    .xhs-geo.high { color: #15803D; } .xhs-geo.mid { color: #A85B06; } .xhs-geo.low { color: #B91C1C; }
+    .xhs-card input[type=text] { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+    .xhs-card select.xhs-cand { width: 100%; margin-top: 4px; font-size: 12px; }
+    .xhs-card .geo-link, .geo-link { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent-dark); margin-top: 4px; text-decoration: none; }
+    .geo-cands { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .geo-cands button { text-align: left; font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--paper); color: var(--ink); cursor: pointer; }
+    .geo-cands button b { color: var(--accent-dark); }
+    .stop-addr { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+    .geo-warn { margin-top: 6px; font: inherit; font-size: 11.5px; font-weight: 700; color: #B45309; background: #FFF4DC; border: 1px solid #F3D28B; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+    #xhs-chip { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translate(-50%, 140%); z-index: 260; max-width: 92vw; font: inherit; font-weight: 800; font-size: 13.5px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--paper); color: var(--ink); box-shadow: 0 14px 30px -10px rgba(0,0,0,.35); transition: transform .3s cubic-bezier(.2,.85,.3,1); cursor: pointer; }
+    #xhs-chip.show { transform: translate(-50%, 0); }
+    #xhs-chip.ok { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    #xhs-chip.bad { background: #FFF4DC; color: #92400E; border-color: #F3D28B; }
   </style>
 </head>
 <body>
@@ -1779,7 +1798,17 @@
             <button type="button" class="btn-pill" id="btn-geocode">🔍 搵座標</button>
           </div>
         </div>
+        <div class="form-group">
+          <label>地址（有地址搵座標會準好多）</label>
+          <input type="text" id="edit-address" placeholder="例如：福岡県太宰府市宰府4-7-1" />
+          <div id="geo-cands" class="geo-cands"></div>
+        </div>
 
+        <div class="form-group">
+          <label>座標唔啱？喺 Google Maps 搵到正確位置，貼連結或座標喺度</label>
+          <input type="text" id="edit-gmaps" placeholder="貼 Google Maps 長連結，或者「33.5214, 130.5348」" />
+          <a id="edit-gmaps-open" class="geo-link" target="_blank" rel="noopener">🧭 開 Google Maps 核對呢個地點</a>
+        </div>
         <div class="two-col">
           <div class="form-group">
             <label>緯度 Lat（自動定位）</label>
@@ -1834,12 +1863,23 @@
           <textarea id="xhs-text" rows="3" placeholder="喺小紅書撳「複製連結」，再貼落嚟就得"></textarea>
         </div>
         <button class="btn-pill btn-primary" id="btn-xhs-submit" style="width:100%; justify-content:center; padding:12px;">✨ 叫 AI 幫我排入行程</button>
+        <details class="xhs-manual" id="xhs-manual">
+          <summary>⌨️ AI 太忙？唔等 AI，直接貼店名／地址</summary>
+          <p class="xhs-result-hint">每行一間：「店名」或「店名 | 日文地址」都得。App 會自己用地址搵座標，變成方塊。</p>
+          <textarea id="xhs-manual-text" rows="4" placeholder="例如：&#10;一蘭 太宰府店 | 福岡県太宰府市宰府2-7-1&#10;梅ヶ枝餅 かさの家"></textarea>
+          <button class="btn-pill" id="btn-xhs-manual" style="width:100%; justify-content:center; padding:10px; margin-top:8px;">📍 搵座標並變成方塊</button>
+        </details>
       </div>
 
       <div id="xhs-step-loading" style="display:none;">
         <div class="xhs-loading">
           <div class="xhs-bounce"><span>📸</span><span>✨</span><span>🗺️</span></div>
           <p id="xhs-loading-text">✨ AI 幫你睇緊小紅書攻略...</p>
+          <p class="xhs-result-hint" id="xhs-loading-sub">AI 忙嘅時候會自動重試，唔使守住呢版。</p>
+          <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn-pill btn-primary" id="btn-xhs-bg">⏳ 放背景處理，我繼續用</button>
+            <button class="btn-pill" id="btn-xhs-cancel">取消</button>
+          </div>
         </div>
       </div>
 
@@ -2534,6 +2574,8 @@
               <div class="card-body">
                 <div class="card-text">
                   <h3 class="stop-title">${escapeHtml(s.name)}</h3>
+                  ${s.address ? `<p class="stop-addr">📍 ${escapeHtml(s.address)}</p>` : ''}
+                  ${geoSuspect(day, idx) ? `<button class="geo-warn" data-action="edit" data-id="${s.id}">⚠️ 座標可能唔準，撳呢度核對</button>` : ''}
                   ${s.note ? `<p class="stop-note">${escapeHtml(s.note)}</p>` : ''}
                 </div>
                 ${imgHtml}
@@ -3398,6 +3440,8 @@
     });
 
     function openNewStopModal(cat, insertIdx) {
+      editGeo = '';
+      { const a = document.getElementById('edit-address'); if (a) a.value = ''; const g = document.getElementById('geo-cands'); if (g) g.innerHTML = ''; const gm = document.getElementById('edit-gmaps'); if (gm) gm.value = ''; }
       const day = state.days[activeDayIdx];
       const n = day.stops.length;
       document.getElementById('modal-edit-title').textContent = `＋ 新增${CAT_META[cat].label}`;
@@ -3435,6 +3479,10 @@
       setDurSelect(stopDur(editDay, editDay.stops.indexOf(stop)));
       document.getElementById('btn-delete-stop').style.display = '';
       document.getElementById('edit-name').value = stop.name;
+      document.getElementById('edit-address').value = stop.address || '';
+      editGeo = '';
+      document.getElementById('geo-cands').innerHTML = '';
+      document.getElementById('edit-gmaps').value = '';
       document.getElementById('edit-lat').value = stop.lat || '';
       document.getElementById('edit-lng').value = stop.lng || '';
       document.getElementById('edit-note').value = stop.note || '';
@@ -3459,23 +3507,53 @@
     });
 
     // Free Nominatim Geocoder
+    let editGeo = '';
+    const editGmapsLink = () => {
+      const a = document.getElementById('edit-gmaps-open');
+      const lat = parseFloat(document.getElementById('edit-lat').value), lng = parseFloat(document.getElementById('edit-lng').value);
+      const q = document.getElementById('edit-address').value.trim() || document.getElementById('edit-name').value.trim();
+      a.href = (lat && lng)
+        ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    };
+    ['edit-name', 'edit-address', 'edit-lat', 'edit-lng'].forEach(id => document.getElementById(id).addEventListener('input', editGmapsLink));
+    ['edit-lat', 'edit-lng'].forEach(id => document.getElementById(id).addEventListener('input', () => { editGeo = 'manual'; }));
+    document.getElementById('modal-edit').addEventListener('transitionend', editGmapsLink);
+    document.getElementById('edit-gmaps-open').addEventListener('click', editGmapsLink);
     document.getElementById('btn-geocode').addEventListener('click', async () => {
-      const q = document.getElementById('edit-name').value.trim();
-      if (!q) return alert('請先輸入地點名稱');
-      showToast('🔍 搵緊九州座標...');
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + ' 九州 日本')}`);
-        const data = await res.json();
-        if (data && data[0]) {
-          document.getElementById('edit-lat').value = Number(data[0].lat).toFixed(5);
-          document.getElementById('edit-lng').value = Number(data[0].lon).toFixed(5);
-          showToast('📍 已自動填入座標！');
-        } else {
-          showToast('搵唔到，可以試簡短啲嘅日文或地名');
-        }
-      } catch (err) {
-        showToast('定位暫時無法連線');
+      const name = document.getElementById('edit-name').value.trim();
+      const address = document.getElementById('edit-address').value.trim();
+      if (!name && !address) return alert('請先輸入地點名稱或者地址');
+      showToast('🔍 多個來源搵緊座標...');
+      const box = document.getElementById('geo-cands');
+      box.innerHTML = '';
+      const r = await smartGeocode({ name, jp_name: /[぀-ヿ一-鿿]/.test(name) ? name : '', address, anchor: dayCentroid(activeDayIdx) });
+      if (!r) return showToast('搵唔到。試吓加上日文地址，或者喺 Google Maps 複製座標貼落下面');
+      const apply = c => {
+        document.getElementById('edit-lat').value = c.lat.toFixed(5);
+        document.getElementById('edit-lng').value = c.lng.toFixed(5);
+        editGeo = c.conf || 'mid'; editGmapsLink();
+      };
+      apply(r.best);
+      showToast(r.best.conf === 'high' ? '📍 已填入座標（多個來源吻合 ✅）' : r.best.conf === 'mid' ? '📍 已填入座標，建議撳「開 Google Maps 核對」' : '⚠️ 座標把握唔大，請核對或者揀其他候選');
+      if (r.all.length > 1) {
+        box.innerHTML = '<span style="font-size:11.5px;color:var(--muted)">其他候選（撳一下改用）：</span>' +
+          r.all.slice(0, 5).map((c, i) => `<button type="button" data-ci="${i}"><b>${i === 0 ? '目前 ' : ''}${escapeHtml(c.label || '')}</b> · ${SRC_LABEL[c.src] || c.src}${c.da != null ? ` · 離當日行程 ${Math.round(c.da)} km` : ''}</button>`).join('');
+        box.querySelectorAll('[data-ci]').forEach(b => b.addEventListener('click', () => { const c = r.all[Number(b.dataset.ci)]; apply({ ...c, conf: 'manual' }); editGeo = 'manual'; showToast('已改用呢個位置'); }));
       }
+    });
+    // 貼 Google Maps 連結／座標
+    document.getElementById('edit-gmaps').addEventListener('input', e => {
+      const v = e.target.value.trim();
+      if (!v) return;
+      if (/goo\.gl|maps\.app/.test(v)) return showToast('短連結讀唔到：請喺 Google Maps 長按地圖位置，複製頂部座標貼上');
+      const pt = parseLatLng(v);
+      if (!pt) return;
+      if (!inKyushu(pt.lat, pt.lng)) return showToast('呢個座標唔喺九州範圍，請核對');
+      document.getElementById('edit-lat').value = pt.lat.toFixed(5);
+      document.getElementById('edit-lng').value = pt.lng.toFixed(5);
+      editGeo = 'manual'; editGmapsLink();
+      showToast('📍 已由 Google Maps 填入座標 ✅');
     });
 
     // 手動改／清空網址 = 唔再用之前揀嘅相
@@ -3495,6 +3573,8 @@
         time: document.getElementById('edit-time').value,
         dur: Number(document.getElementById('edit-dur').value) || 60,
         name: document.getElementById('edit-name').value.trim(),
+        address: document.getElementById('edit-address').value.trim(),
+        ...(editGeo ? { geo: editGeo } : {}),
         lat: parseFloat(document.getElementById('edit-lat').value) || null,
         lng: parseFloat(document.getElementById('edit-lng').value) || null,
         note: document.getElementById('edit-note').value.trim(),
@@ -3722,6 +3802,7 @@
       return {
         name,
         jp_name: str(p.jp_name, 60),
+        address: str(p.address, 120),
         cat: CAT_META[p.cat] ? p.cat : 'sight',
         suggestedDayIndex: day,
         suggestedTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.suggestedTime || '') ? p.suggestedTime : '12:00',
@@ -3732,61 +3813,240 @@
       };
     }
 
-    document.getElementById('btn-xhs-submit').addEventListener('click', async () => {
+    // ================= 定位（多來源交叉驗證）=================
+    const SRC_LABEL = { gsi: '日本國土地理院（地址）', photon: 'OpenStreetMap 搜尋', nom: 'Nominatim', ai: 'AI 估計' };
+    const kmPt = (a, b) => haversineKm(a.lat, a.lng, b.lat, b.lng) || 0;
+    function parseLatLng(v) {
+      let m = v.match(/@(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/) || v.match(/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/)
+        || v.match(/[?&](?:q|query|ll|center|destination)=(-?\d{1,3}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i)
+        || v.match(/^\s*(-?\d{1,3}\.\d+)[,\s，]+(-?\d{1,3}\.\d+)\s*$/);
+      return m ? { lat: Number(m[1]), lng: Number(m[2]) } : null;
+    }
+    function dayCentroid(di) {
+      const d = state.days[di];
+      if (!d) return null;
+      const pts = d.stops.filter(x => x.lat && x.lng);
+      if (!pts.length) return null;
+      return { lat: pts.reduce((a, x) => a + x.lat, 0) / pts.length, lng: pts.reduce((a, x) => a + x.lng, 0) / pts.length };
+    }
+    // 座標可疑：唔喺九州，或者離同日其他地點都遠過 150km
+    function geoSuspect(day, idx) {
+      const s = day.stops[idx];
+      if (!s || !s.lat || !s.lng) return false;
+      if (!inKyushu(s.lat, s.lng)) return true;
+      if (s.geo === 'manual') return false;
+      if (s.geo === 'low') return true;
+      const others = day.stops.filter((x, i) => i !== idx && x.lat && x.lng);
+      return others.length > 0 && Math.min(...others.map(o => kmPt(s, o))) > 150;
+    }
+    async function geoGsi(q) {
+      try {
+        const r = await fetchWithTimeout('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q), 8000);
+        const d = await r.json();
+        return (Array.isArray(d) ? d : []).slice(0, 3).map(f => ({ lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: (f.properties && f.properties.title) || q, src: 'gsi' }))
+          .filter(c => inKyushu(c.lat, c.lng));
+      } catch (e) { return []; }
+    }
+    async function geoPhoton(q, anchor) {
+      try {
+        const u = 'https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(q) + (anchor ? `&lat=${anchor.lat.toFixed(4)}&lon=${anchor.lng.toFixed(4)}` : '');
+        const r = await fetchWithTimeout(u, 9000);
+        const d = await r.json();
+        return ((d && d.features) || []).map(f => {
+          const pr = f.properties || {};
+          return { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], src: 'photon',
+            label: [pr.name, pr.street, pr.district || pr.city || pr.county].filter(Boolean).join(' · ') || q };
+        }).filter(c => inKyushu(c.lat, c.lng));
+      } catch (e) { return []; }
+    }
+    let lastNom = 0;
+    async function geoNominatim(q) {
+      try {
+        const wait = lastNom + 1100 - Date.now();
+        if (wait > 0) await new Promise(r => setTimeout(r, wait));
+        lastNom = Date.now();
+        const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&countrycodes=jp&accept-language=ja' +
+          `&viewbox=${KYUSHU_BOX.lngMin},${KYUSHU_BOX.latMax},${KYUSHU_BOX.lngMax},${KYUSHU_BOX.latMin}&bounded=1&q=${encodeURIComponent(q)}`;
+        const r = await fetchWithTimeout(u, 10000);
+        const d = await r.json();
+        return (d || []).map(x => ({ lat: Number(x.lat), lng: Number(x.lon), src: 'nom', label: String(x.display_name || q).split(',').slice(0, 3).join(' ') })).filter(c => inKyushu(c.lat, c.lng));
+      } catch (e) { return []; }
+    }
+    // 有地址就先用地址（最準），再同名稱搜尋結果互相對照；越多來源吻合越可信
+    async function smartGeocode({ name, jp_name, address, ai, anchor }) {
+      const q = jp_name || name;
+      let cands = [];
+      if (address) cands.push(...await geoGsi(address));
+      const [ph1, ph2] = await Promise.all([q ? geoPhoton(q, anchor) : [], address && q ? geoPhoton(q + ' ' + address.replace(/\d.*$/, ''), anchor) : []]);
+      cands.push(...ph1, ...ph2);
+      if (cands.filter(c => c.src !== 'gsi').length === 0 || cands.length < 2) {
+        if (address) cands.push(...await geoNominatim(address));
+        if (q) cands.push(...await geoNominatim(q));
+      }
+      const aiPt = ai && inKyushu(ai.lat, ai.lng) ? ai : null;
+      // 去重（但保留「幾個來源吻合」嘅資訊）
+      const raw = cands.slice();
+      const uniq = [];
+      raw.forEach(c => { if (!uniq.some(u => kmPt(u, c) < 0.05)) uniq.push(c); });
+      cands = uniq;
+      cands.forEach(c => {
+        const srcs = new Set(raw.filter(o => kmPt(o, c) < 2).map(o => o.src));
+        if (aiPt && kmPt(c, aiPt) < 2) srcs.add('ai');
+        c.agree = srcs.size - 1;
+        c.da = anchor ? kmPt(c, anchor) : null;
+        c.score = c.agree * 100 + (c.src === 'gsi' ? 40 : 0) - (c.da != null ? Math.min(c.da, 300) * 0.3 : 0);
+      });
+      cands.sort((a, b) => b.score - a.score);
+      const best = cands[0];
+      best.conf = best.agree >= 1 ? 'high' : (best.src === 'gsi' || (best.da != null && best.da < 60)) ? 'mid' : 'low';
+      return { best, all: cands };
+    }
+    async function geocodeKyushu(query) {   // 舊介面保留
+      const r = await smartGeocode({ name: query });
+      return r ? { lat: Number(r.best.lat.toFixed(5)), lng: Number(r.best.lng.toFixed(5)) } : null;
+    }
+
+    // ================= AI：自動重試 + 背景處理 =================
+    let xhsJob = null;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function xhsChipSet(text, cls, click) {
+      let c = document.getElementById('xhs-chip');
+      if (!c) { c = document.createElement('button'); c.id = 'xhs-chip'; document.body.appendChild(c); }
+      if (!text) { c.classList.remove('show'); return; }
+      c.textContent = text; c.className = (cls || '') + ' show'; c.onclick = click || null;
+    }
+    const xhsModalOpen = () => document.getElementById('modal-xhs').classList.contains('open');
+    function xhsProgress(text, sub) {
+      document.getElementById('xhs-loading-text').textContent = text;
+      if (sub !== undefined) document.getElementById('xhs-loading-sub').textContent = sub;
+      if (!xhsModalOpen()) xhsChipSet('📸 ' + text, '', () => { document.getElementById('modal-xhs').classList.add('open'); xhsChipSet(''); });
+    }
+    function xhsShowResult() {
+      document.getElementById('modal-xhs').classList.add('open');
+      xhsChipSet('');
+      renderXhsResult();
+      xhsShowStep('result');
+    }
+    async function xhsRunJob(payload) {
+      const job = xhsJob = { state: 'run' };
+      const delays = [0, 4000, 10000, 20000, 35000];
+      let lastErr = '';
+      for (let i = 0; i < delays.length; i++) {
+        if (i) {
+          xhsProgress(`AI 繁忙，自動重試中（${i}/${delays.length - 1}）…`, `第 ${i} 次未成功，${Math.round(delays[i] / 1000)} 秒後再試。你可以撳「放背景處理」繼續用 App。`);
+          await sleep(delays[i]);
+          if (xhsJob !== job) return;
+        } else xhsProgress('✨ AI 幫你睇緊小紅書攻略...', 'AI 忙嘅時候會自動重試，唔使守住呢版。');
+        let retry = false;
+        try {
+          const res = await fetchWithTimeout(XHS_API_URL, 75000, payload);
+          let data = null;
+          try { data = await res.json(); } catch (err) {}
+          if (res.ok) {
+            const places = ((data && data.places) || []).map(sanitizePlace).filter(Boolean).slice(0, 8);
+            if (!places.length) { lastErr = 'AI 喺截圖入面搵唔到地點，試吓另一張或者貼埋文案'; break; }
+            if (xhsJob !== job) return;
+            job.state = 'done'; xhsPlaces = places;
+            try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {}
+            if (xhsModalOpen()) xhsShowResult();
+            else xhsChipSet('✅ AI 完成！撳呢度睇結果', 'ok', xhsShowResult);
+            return;
+          }
+          lastErr = (data && data.error) || `AI 後端回應錯誤（${res.status}）`;
+          retry = [429, 500, 502, 503, 504].includes(res.status);
+        } catch (err) {
+          lastErr = err.name === 'AbortError' ? 'AI 諗得太耐' : '連唔到 AI 後端（網絡或者後端休眠）';
+          retry = true;
+        }
+        if (!retry) break;
+      }
+      if (xhsJob !== job) return;
+      job.state = 'fail';
+      const note = document.getElementById('xhs-notice');
+      note.style.display = '';
+      note.textContent = `⚠️ ${lastErr}。你可以再試一次，或者用下面「⌨️ 唔等 AI，直接貼店名／地址」，一樣可以變成方塊。（截圖同文案已保留）`;
+      document.getElementById('xhs-manual').open = true;
+      if (xhsModalOpen()) xhsShowStep('form');
+      else xhsChipSet('⚠️ AI 暫時唔得，撳呢度用免 AI 方式', 'bad', () => { document.getElementById('modal-xhs').classList.add('open'); xhsShowStep('form'); xhsChipSet(''); });
+    }
+    document.getElementById('btn-xhs-submit').addEventListener('click', () => {
       if (!XHS_API_URL) return;
       const text = document.getElementById('xhs-text').value.trim();
       if (!xhsImages.length && !text) return showToast('揀至少一張截圖，或者貼上文案先');
-
-      document.getElementById('xhs-loading-text').textContent = '✨ AI 幫你睇緊小紅書攻略...';
+      document.getElementById('xhs-notice').style.display = 'none';
       xhsShowStep('loading');
-      try {
-        const passcode = localStorage.getItem(PASSCODE_KEY) || '';
-        const res = await fetchWithTimeout(XHS_API_URL, 75000, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...(passcode ? { 'x-app-passcode': passcode } : {}) },
-          body: JSON.stringify({
-            images: xhsImages.map(src => ({ mime: 'image/jpeg', data: src.split(',')[1] })),
-            text,
-            itinerary: state.days.map((d, i) => ({
-              dayIndex: i,
-              date: d.date,
-              title: d.title,
-              stops: d.stops.map(s => ({ name: s.name, time: s.time, lat: s.lat, lng: s.lng }))
-            }))
-          })
-        });
-        let data = null;
-        try { data = await res.json(); } catch (err) {}
-        if (!res.ok) throw new Error((data && data.error) || `AI 後端回應錯誤（${res.status}）`);
-        xhsPlaces = ((data && data.places) || []).map(sanitizePlace).filter(Boolean).slice(0, 8);
-        if (!xhsPlaces.length) throw new Error('AI 喺截圖入面搵唔到地點，試吓另一張或者貼埋文案');
-        renderXhsResult();
-        xhsShowStep('result');
-      } catch (err) {
-        xhsShowStep('form');
-        alert(err.name === 'AbortError' ? 'AI 諗得太耐，請再試一次' : (err.message || '匯入失敗，請再試一次'));
-      }
+      const passcode = localStorage.getItem(PASSCODE_KEY) || '';
+      xhsRunJob({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(passcode ? { 'x-app-passcode': passcode } : {}) },
+        body: JSON.stringify({
+          images: xhsImages.map(src => ({ mime: 'image/jpeg', data: src.split(',')[1] })),
+          text,
+          itinerary: state.days.map((d, i) => ({ dayIndex: i, date: d.date, title: d.title,
+            stops: d.stops.map(s => ({ name: s.name, time: s.time, lat: s.lat, lng: s.lng })) }))
+        })
+      });
+    });
+    document.getElementById('btn-xhs-bg').addEventListener('click', () => {
+      document.getElementById('modal-xhs').classList.remove('open');
+      if (xhsJob && xhsJob.state === 'run') xhsChipSet('📸 AI 背景處理中…（撳一下返去睇）', '', () => { document.getElementById('modal-xhs').classList.add('open'); xhsChipSet(''); });
+      showToast('放咗背景處理，完成會提你 ✨');
+    });
+    document.getElementById('btn-xhs-cancel').addEventListener('click', () => { xhsJob = null; xhsChipSet(''); xhsShowStep('form'); });
+
+    // 免 AI：每行一個「店名 | 地址」
+    const guessCat = t => /ホテル|旅館|宿|ryokan|hotel|inn\b|酒店|民宿|溫泉旅/i.test(t) ? 'hotel'
+      : /ラーメン|食堂|カフェ|寿司|焼|麺|珈琲|cafe|restaurant|居酒屋|うどん|そば|鰻|屋台|餐|麵|咖啡|蛋糕|パン|菓子|梅ヶ枝/i.test(t) ? 'food'
+      : /モール|アウトレット|市場|商店街|百貨|商場|outlet|mall|マーケット|ドン・キホーテ|ドンキ|デパート/i.test(t) ? 'shop' : 'sight';
+    document.getElementById('btn-xhs-manual').addEventListener('click', () => {
+      const lines = document.getElementById('xhs-manual-text').value.split(/\n/).map(x => x.trim()).filter(Boolean).slice(0, 8);
+      if (!lines.length) return showToast('每行貼一間店名或者地址');
+      const addrRe = /((?:福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島)県.*)$/;
+      xhsPlaces = lines.map(line => {
+        let name = line, address = '';
+        const sp = line.split(/\s*[|｜\t]\s*/);
+        if (sp.length >= 2) { name = sp[0]; address = sp.slice(1).join(' '); }
+        else { const m = line.match(addrRe); if (m && m.index > 0) { name = line.slice(0, m.index).trim(); address = m[1]; } else if (m) { address = m[1]; name = m[1]; } }
+        return { name: name.slice(0, 60), jp_name: /[぀-ヿ]/.test(name) ? name.slice(0, 60) : '', address: address.slice(0, 120), cat: guessCat(line),
+          suggestedDayIndex: null, suggestedTime: '12:00', reason: '', note: '', lat: null, lng: null };
+      });
+      xhsShowResult();
     });
 
+    function sanitizePlaceKeepAddr(p) { return p; }
+
+    // ================= 結果卡：可改名／地址，自動搵座標 =================
+    let xhsGeo = [];
     function renderXhsResult() {
       document.getElementById('xhs-result-hint').textContent =
-        `AI 搵到 ${xhsPlaces.length} 個地點。可以改日子同時間，唔想加嘅就取消剔選：`;
+        `搵到 ${xhsPlaces.length} 個地點。名稱同地址都可以直接改（有地址座標會準好多）；下面會顯示座標有幾可信：`;
       const dayOptions = sel => state.days.map((d, i) =>
         `<option value="${i}" ${sel === i ? 'selected' : ''}>Day ${i + 1}（${escapeHtml(d.date)}）</option>`).join('') +
         `<option value="wish" ${sel === null ? 'selected' : ''}>🌠 許願池（未決定）</option>`;
 
       const box = document.getElementById('xhs-result-list');
+      xhsGeo = xhsPlaces.map(() => null);
       box.innerHTML = xhsPlaces.map((p, i) => `
         <div class="xhs-card" data-card="${i}">
           <div class="xhs-card-head">
             <label class="xhs-check"><input type="checkbox" data-pick="${i}" checked /> 加入</label>
-            <div>
-              <h4>${CAT_META[p.cat].emoji} ${escapeHtml(p.name)}</h4>
+            <div style="flex:1; min-width:0;">
+              <h4>${CAT_META[p.cat].emoji} <span data-title="${i}">${escapeHtml(p.name)}</span></h4>
               ${p.jp_name && p.jp_name !== p.name ? `<p class="xhs-jp">${escapeHtml(p.jp_name)}</p>` : ''}
             </div>
           </div>
+          <label class="xhs-field">名稱</label>
+          <input type="text" data-name="${i}" value="${escapeHtml(p.name)}" />
+          <label class="xhs-field">地址</label>
+          <input type="text" data-addr="${i}" value="${escapeHtml(p.address || '')}" placeholder="日文地址（可留空，之後再補）" />
+          <p class="xhs-geo" data-geo="${i}">📍 搵緊座標…</p>
+          <select class="xhs-cand" data-cand="${i}" style="display:none"></select>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="geo-link" data-regeo="${i}" style="background:none;border:none;padding:0;cursor:pointer;font:inherit;font-weight:700;font-size:12px;color:var(--accent-dark)">🔄 重新搵座標</button>
+            <a class="geo-link" data-gm="${i}" target="_blank" rel="noopener">🧭 Google Maps 核對</a>
+          </div>
           ${p.reason ? `<p class="xhs-reason">💡 ${escapeHtml(p.reason)}</p>` : ''}
-          ${p.suggestedDayIndex === null ? `<p class="xhs-reason">📍 呢個地點唔喺 8 日路線附近，預設放入許願池。</p>` : ''}
+          ${p.suggestedDayIndex === null && !p.manual ? `<p class="xhs-reason">📍 未有建議日子，預設放入許願池，你可以揀返一日。</p>` : ''}
           ${p.note ? `<p class="xhs-note">${escapeHtml(p.note)}</p>` : ''}
           <div class="two-col">
             <div>
@@ -3807,46 +4067,84 @@
           card.classList.toggle('off', !card.querySelector('[data-pick]').checked));
       };
       box.querySelectorAll('[data-pick]').forEach(cb => cb.addEventListener('change', refresh));
+      box.querySelectorAll('[data-name]').forEach(inp => inp.addEventListener('input', () => { box.querySelector(`[data-title="${inp.dataset.name}"]`).textContent = inp.value; }));
+      box.querySelectorAll('[data-regeo]').forEach(b => b.addEventListener('click', () => xhsGeoOne(Number(b.dataset.regeo))));
+      box.querySelectorAll('[data-day]').forEach(sel => sel.addEventListener('change', () => { if (xhsGeo[Number(sel.dataset.day)] && xhsGeo[Number(sel.dataset.day)].conf === 'low') xhsGeoOne(Number(sel.dataset.day)); }));
+      box.querySelectorAll('[data-cand]').forEach(sel => sel.addEventListener('change', () => {
+        const i = Number(sel.dataset.cand), g = xhsGeo[i];
+        if (!g || !g.all) return;
+        const c = g.all[Number(sel.value)];
+        xhsGeo[i] = { ...g, best: { ...c, conf: 'manual' }, conf: 'manual' };
+        xhsGeoShow(i);
+      }));
       refresh();
+      // 逐個搵座標（Nominatim 限速，所以順序做）
+      xhsGeoAll = (async () => { for (let i = 0; i < xhsPlaces.length; i++) await xhsGeoOne(i); })();
     }
-
-    async function geocodeKyushu(query) {
-      try {
-        const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jp' +
-          `&viewbox=${KYUSHU_BOX.lngMin},${KYUSHU_BOX.latMax},${KYUSHU_BOX.lngMax},${KYUSHU_BOX.latMin}&bounded=1` +
-          `&q=${encodeURIComponent(query)}`;
-        const res = await fetchWithTimeout(url, 10000);
-        const data = await res.json();
-        if (data && data[0]) return { lat: Number(Number(data[0].lat).toFixed(5)), lng: Number(Number(data[0].lon).toFixed(5)) };
-      } catch (err) {}
-      return null;
+    let xhsGeoAll = Promise.resolve();
+    function xhsGeoShow(i) {
+      const box = document.getElementById('xhs-result-list');
+      const g = xhsGeo[i], el = box.querySelector(`[data-geo="${i}"]`), gm = box.querySelector(`[data-gm="${i}"]`);
+      if (!el) return;
+      const name = box.querySelector(`[data-name="${i}"]`).value.trim(), addr = box.querySelector(`[data-addr="${i}"]`).value.trim();
+      if (!g || !g.best) {
+        el.className = 'xhs-geo low'; el.textContent = '❓ 搵唔到座標：加入後可以喺「編輯」補返（貼 Google Maps 座標最快）';
+        gm.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr || name);
+        return;
+      }
+      const b = g.best;
+      const label = { high: '✅ 座標可信（多個來源吻合）', mid: '🟡 座標大致合理，建議核對', low: '⚠️ 座標把握唔大，請核對或者揀其他候選', manual: '✅ 已揀候選位置' }[b.conf] || '';
+      el.className = 'xhs-geo ' + (b.conf === 'manual' ? 'high' : b.conf);
+      el.textContent = `${label} · ${b.label || ''}`;
+      gm.href = `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}`;
+      const sel = box.querySelector(`[data-cand="${i}"]`);
+      if (g.all && g.all.length > 1) {
+        sel.style.display = '';
+        sel.innerHTML = g.all.slice(0, 5).map((c, k) => `<option value="${k}" ${c === b || (b.lat === c.lat && b.lng === c.lng) ? 'selected' : ''}>候選 ${k + 1}：${escapeHtml(c.label || '')}（${SRC_LABEL[c.src] || c.src}${c.da != null ? ` · 離當日行程 ${Math.round(c.da)}km` : ''}）</option>`).join('');
+      } else sel.style.display = 'none';
+    }
+    async function xhsGeoOne(i) {
+      const box = document.getElementById('xhs-result-list');
+      const p = xhsPlaces[i];
+      if (!p || !box.querySelector(`[data-name="${i}"]`)) return;
+      const name = box.querySelector(`[data-name="${i}"]`).value.trim();
+      const address = box.querySelector(`[data-addr="${i}"]`).value.trim();
+      const dv = box.querySelector(`[data-day="${i}"]`).value;
+      const el = box.querySelector(`[data-geo="${i}"]`);
+      el.className = 'xhs-geo'; el.textContent = '📍 搵緊座標…';
+      const ai = p.lat !== null && p.lng !== null ? { lat: p.lat, lng: p.lng } : null;
+      const r = await smartGeocode({ name, jp_name: p.jp_name && p.jp_name !== p.name ? p.jp_name : (/[぀-ヿ]/.test(name) ? name : ''), address, ai, anchor: dv === 'wish' ? null : dayCentroid(Number(dv)) });
+      xhsGeo[i] = r ? { best: r.best, all: r.all, conf: r.best.conf } : null;
+      xhsGeoShow(i);
     }
 
     async function commitXhsPlaces(allToWish) {
       const box = document.getElementById('xhs-result-list');
       const picks = xhsPlaces.map((p, i) => ({
-        p,
+        p, i,
         on: allToWish || box.querySelector(`[data-pick="${i}"]`).checked,
         target: allToWish ? 'wish' : box.querySelector(`[data-day="${i}"]`).value,
-        time: box.querySelector(`[data-time="${i}"]`).value || p.suggestedTime
+        time: box.querySelector(`[data-time="${i}"]`).value || p.suggestedTime,
+        name: box.querySelector(`[data-name="${i}"]`).value.trim() || p.name,
+        address: box.querySelector(`[data-addr="${i}"]`).value.trim()
       })).filter(x => x.on);
       if (!picks.length) return showToast('未剔選任何地點');
 
-      document.getElementById('xhs-loading-text').textContent = '📍 幫你搵緊地點座標...';
+      document.getElementById('xhs-loading-text').textContent = '📍 等緊座標搵好...';
+      document.getElementById('xhs-loading-sub').textContent = '';
       xhsShowStep('loading');
+      await xhsGeoAll;
 
-      let firstDay = null, added = 0, wished = 0, noPos = 0, geocoded = 0;
-      for (const { p, target, time } of picks) {
-        let lat = p.lat, lng = p.lng;
-        if (lat === null) {
-          if (geocoded++) await new Promise(r => setTimeout(r, 1100)); // Nominatim 限每秒一次
-          const hit = await geocodeKyushu(p.jp_name || p.name) || (p.jp_name ? await geocodeKyushu(p.name) : null);
-          if (hit) { lat = hit.lat; lng = hit.lng; } else noPos++;
-        }
+      let firstDay = null, added = 0, wished = 0, noPos = 0, lowPos = 0;
+      for (const { p, i, target, time, name, address } of picks) {
+        const g = xhsGeo[i];
+        const lat = g && g.best ? Number(g.best.lat.toFixed(5)) : null;
+        const lng = g && g.best ? Number(g.best.lng.toFixed(5)) : null;
+        if (lat === null) noPos++; else if (g.best.conf === 'low') lowPos++;
         const stop = {
           id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          time, dur: DEFAULT_DUR[p.cat] || 60, cat: p.cat, name: p.name, jp_name: p.jp_name,
-          lat, lng, note: p.note, img: ''
+          time, dur: DEFAULT_DUR[p.cat] || 60, cat: p.cat, name, jp_name: p.jp_name, address,
+          lat, lng, geo: g && g.best ? g.best.conf : '', note: p.note, img: ''
         };
         if (target === 'wish') {
           state.wishlist.push(stop);
@@ -3861,15 +4159,18 @@
 
       xhsImages = [];
       xhsPlaces = [];
+      xhsJob = null;
       renderXhsThumbs();
       document.getElementById('xhs-text').value = '';
+      document.getElementById('xhs-manual-text').value = '';
       document.getElementById('modal-xhs').classList.remove('open');
       if (firstDay !== null) activeDayIdx = firstDay;
       const parts = [];
       if (added) parts.push(`${added} 個加入行程`);
       if (wished) parts.push(`${wished} 個放入許願池`);
-      saveState(`已${parts.join('、')}${noPos ? `（${noPos} 個搵唔到座標，可以撳編輯補返）` : ''} ✨`);
-      switchView('timeline');
+      const warn = (noPos ? `（${noPos} 個搵唔到座標` : '') + (lowPos ? `${noPos ? '、' : '（'}${lowPos} 個座標把握唔大` : '') + ((noPos || lowPos) ? '，行程卡會有 ⚠️ 提示，撳入去核對）' : '');
+      saveState(`已${parts.join('、')}${warn} ✨`);
+      switchView(added ? 'timeline' : 'wish');
       renderAll();
     }
 
