@@ -1312,8 +1312,8 @@
 
     /* --- 頂部分頁 --- */
     .sticky-bar { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); margin-top: 10px; border-bottom: 1px solid var(--border); }
-    .top-tabs { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 8px; }
-    .nav-btn.top-tab { position: relative; flex-direction: row; justify-content: center; background: transparent !important; border-radius: 0; padding: 14px 2px 12px; font-size: 15px; font-weight: 500; color: var(--muted); }
+    .top-tabs { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 4px; }
+    .nav-btn.top-tab { white-space: nowrap; position: relative; flex-direction: row; justify-content: center; background: transparent !important; border-radius: 0; padding: 14px 2px 12px; font-size: 15px; font-weight: 500; color: var(--muted); }
     .nav-btn.top-tab.active { color: var(--ink); font-weight: 700; }
     .nav-btn.top-tab.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 3px; border-radius: 3px; background: var(--accent); }
     .day-tabs { max-width: 720px; margin: 0 auto; padding: 8px 14px 10px; gap: 6px; }
@@ -1467,6 +1467,37 @@
     .view-section.active { animation: viewIn .32s cubic-bezier(.2,.8,.2,1); }
     @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+    /* ===== 許願池獨立頁 + 日期方塊 ===== */
+    .wish-head-static { cursor: default; }
+    .wish-item { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    .wish-item.pressing { transform: scale(.985); }
+    .wish-item.shaking { animation: wishShake .5s cubic-bezier(.36,.07,.19,.97) both; }
+    .wish-item.lifted { opacity: .55; }
+    @keyframes wishShake { 10%,90% { transform: translateX(-1.5px) rotate(-.6deg); } 20%,80% { transform: translateX(3px) rotate(.8deg); } 30%,50%,70% { transform: translateX(-5px) rotate(-1.2deg); } 40%,60% { transform: translateX(5px) rotate(1.2deg); } }
+    .wish-ghost { pointer-events: none; box-shadow: 0 14px 30px -10px rgba(0,0,0,.35); transform: rotate(-3deg) scale(1.04); }
+    .wish-daybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 250; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--border); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 30px -12px rgba(0,0,0,.25); transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.85,.3,1); }
+    .wish-daybar.show { transform: none; }
+    .wd-title { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .wd-tiles { display: flex; gap: 6px; max-width: 720px; margin: 0 auto; }
+    .wd-tile { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 0 7px; font: inherit; color: var(--ink); background: var(--paper); border: var(--bw) solid var(--border); border-radius: var(--tab-r, 12px); cursor: pointer; transition: transform .18s cubic-bezier(.2,.8,.2,1), background-color .18s, border-color .18s, box-shadow .18s; -webkit-tap-highlight-color: transparent; }
+    .wd-tile b { font-size: 14px; font-weight: 800; }
+    .wd-tile small { font-size: 10px; color: var(--muted); }
+    .wd-tile i { position: absolute; top: -6px; right: -3px; min-width: 16px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 10px; font-style: normal; font-weight: 800; line-height: 16px; text-align: center; }
+    .wd-tile.wd-over { transform: translateY(-6px) scale(1.12); background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 10px 18px -8px var(--accent); }
+    .wd-tile.wd-hit { animation: wdHit .42s cubic-bezier(.2,.9,.3,1.4); background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .wd-tile.wd-hit small { color: inherit; }
+    @keyframes wdHit { 0% { transform: scale(1); } 45% { transform: scale(1.3); } 100% { transform: scale(1.08); } }
+    .wish-fly { position: fixed; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 6px 12px; box-sizing: border-box; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 800; font-size: 14px; color: var(--ink); background: var(--paper); border: 2px solid var(--accent); border-radius: 14px; box-shadow: 0 16px 30px -10px rgba(0,0,0,.4); pointer-events: none; will-change: transform; }
+    .timeline-row.just-added .stop-card { animation: justAdded 2s ease-out; }
+    @keyframes justAdded { 0% { box-shadow: 0 0 0 0 var(--accent); transform: scale(.96); } 15% { transform: scale(1.02); } 30% { box-shadow: 0 0 0 8px var(--accent-soft), 0 0 0 10px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; transform: none; } }
+    /* 許願池頁：卡片加闊，唔再夾喺細欄 */
+    .wish-list { max-height: none; overflow: visible; }
+    .wish-item { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 2px; }
+    .wish-thumb { grid-column: auto; width: 100%; max-width: none; height: 150px; }
+    .wish-btns { grid-column: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+    .wish-btns .card-btn { flex: 1 1 auto; white-space: nowrap; }
+    .wish-card { margin-top: 0; }
   </style>
 </head>
 <body>
@@ -1513,6 +1544,7 @@
     <nav class="top-tabs">
       <button class="nav-btn top-tab" data-view="overview">行程總覽</button>
       <button class="nav-btn top-tab active" data-view="timeline">日程安排</button>
+      <button class="nav-btn top-tab" data-view="wish">🌠 許願池</button>
       <button class="nav-btn top-tab" data-view="map">路線地圖</button>
       <button class="nav-btn top-tab" data-view="settings">設定</button>
     </nav>
@@ -1565,6 +1597,10 @@
     </div>
 
     <div id="timeline-list"></div>
+  </section>
+
+  <!-- VIEW: 許願池 -->
+  <section id="view-wish" class="view-section">
     <div id="wishlist-box"></div>
   </section>
 
@@ -1694,8 +1730,10 @@
           <input type="file" id="input-import-json" accept="application/json" style="display:none;" />
         </label>
         <button class="btn-pill" id="btn-backfill-photos">📷 幫全部地點補相</button>
+        <button class="btn-pill" id="btn-shrink-photos">🗜️ 壓縮全部相片（慳位）</button>
         <button class="btn-pill" id="btn-reset-data" style="color:#B91C1C; border-color:#FECACA;">🔄 重設為預設行程</button>
       </div>
+      <p id="storage-info" style="font-size:12px; color:var(--muted); margin:10px 2px 0;"></p>
     </div>
   </section>
 
@@ -2006,19 +2044,170 @@
       return day && day.mode === 'transit' ? 'transit' : 'drive';
     }
 
-    // 儲存：封面相獨立一格；任何一格爆咗空間都唔會令成個 App 郁唔到
+    // ===== 儲存：文字留 localStorage，相片搬去 IndexedDB（容量大好多）=====
+    // localStorage 只剩文字（幾十 KB），相片用 IndexedDB；自動壓縮，空間緊張會自動再壓細
+    const PH = { db: null, ok: false, hydrated: false, written: new Map(), keys: new Set(), chain: Promise.resolve(), busy: false };
+    const phOpen = () => new Promise(res => {
+      try {
+        const r = indexedDB.open('kyushu_photos', 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('p'); };
+        r.onsuccess = () => { PH.db = r.result; PH.ok = true; res(true); };
+        r.onerror = () => res(false);
+        r.onblocked = () => res(false);
+      } catch (e) { res(false); }
+    });
+    function phAllItems() {
+      const out = [];
+      (state.days || []).forEach(d => (d.stops || []).forEach(x => out.push(x)));
+      (state.wishlist || []).forEach(x => out.push(x));
+      return out;
+    }
+    function phFlush(writes, dels) {
+      if (!writes.length && !dels.length) return;
+      PH.chain = PH.chain.then(() => new Promise(res => {
+        const tx = PH.db.transaction('p', 'readwrite');
+        const st = tx.objectStore('p');
+        writes.forEach(([k, v]) => st.put(v, k));
+        dels.forEach(k => st.delete(k));
+        tx.oncomplete = () => {
+          writes.forEach(([k, v]) => { PH.written.set(k, v); PH.keys.add(k); });
+          dels.forEach(k => { PH.written.delete(k); PH.keys.delete(k); });
+          res(true);
+          // 相片已安全入庫 → 再存一次，將 localStorage 入面嘅相抽走
+          if (writes.length) setTimeout(persistState, 0);
+        };
+        const fail = () => {
+          res(false);
+          if (!PH.busy) {
+            PH.busy = true;
+            showToast('⚠️ 儲存空間緊張，自動壓縮相片中…');
+            shrinkAllPhotos(true).then(() => { PH.busy = false; persistState(); });
+          }
+        };
+        tx.onerror = fail; tx.onabort = fail;
+      }));
+    }
     let storageWarned = false;
     function persistState() {
-      let ok = true;
       const { cover, ...rest } = state;
+      if (!PH.ok) return persistLegacy(rest, cover);
+      const writes = [], keep = new Set();
+      phAllItems().forEach(it => {
+        const key = 'i:' + it.id;
+        if (isDataImg(it.img)) {
+          it.idbImg = true; keep.add(key);
+          if (PH.written.get(key) !== it.img) writes.push([key, it.img]);
+        } else if (!PH.hydrated && it.idbImg) keep.add(key);
+        else if (it.imgId && !it.img) keep.add(key);
+        else delete it.idbImg;
+      });
+      if (isDataImg(cover)) { keep.add('cover'); if (PH.written.get('cover') !== cover) writes.push(['cover', cover]); }
+      else if (!PH.hydrated) keep.add('cover');
+      const dels = PH.hydrated ? [...PH.keys].filter(k => !keep.has(k)) : [];
+      phFlush(writes, dels);
+      let ok = true;
+      try {
+        // 已經安全入庫嘅相先至由文字檔剔走；未入庫嘅暫時照舊跟住存（保險）
+        const json = JSON.stringify(rest, function (k, v) {
+          if (k === 'img' && isDataImg(v)) {
+            const key = 'i:' + this.id;
+            return PH.written.get(key) === v ? undefined : v;
+          }
+          return v;
+        });
+        localStorage.setItem(STORAGE_KEY, json);
+        if (!isDataImg(cover) || PH.written.get('cover') === cover) { if (PH.hydrated || isDataImg(cover)) localStorage.removeItem(COVER_KEY); }
+        else { try { localStorage.setItem(COVER_KEY, cover); } catch (e) {} }
+      } catch (e) {
+        ok = false;
+        if (!storageWarned) { storageWarned = true; showToast('⚠️ 文字資料都存唔到，請用設定入面「壓縮全部相片」'); }
+      }
+      return ok;
+    }
+    // 舊式（IndexedDB 用唔到，例如私人瀏覽）
+    function persistLegacy(rest, cover) {
+      let ok = true;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rest)); }
       catch (e) {
         ok = false;
-        if (!storageWarned) { storageWarned = true; showToast('⚠️ 手機儲存空間滿咗（相片太多），今次改動可能留唔低，建議刪走幾張相'); }
+        if (!storageWarned) { storageWarned = true; showToast('⚠️ 手機儲存空間滿咗（相片太多），請用設定入面「壓縮全部相片」'); }
       }
       try { if (cover) localStorage.setItem(COVER_KEY, cover); else localStorage.removeItem(COVER_KEY); }
       catch (e) { showToast('封面相太大，今次可以用，但重開 App 會消失，請換細啲嘅相'); }
       return ok;
+    }
+    // 開機：打開相片庫 → 將相片放返入記憶體 → 重畫
+    async function photoStoreInit() {
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      if (!(await phOpen())) { PH.hydrated = true; return; }
+      try {
+        const all = await new Promise((res, rej) => {
+          const st = PH.db.transaction('p').objectStore('p');
+          const keys = st.getAllKeys(), vals = st.getAll();
+          const tx = st.transaction;
+          tx.oncomplete = () => res(keys.result.map((k, i) => [k, vals.result[i]]));
+          tx.onerror = () => rej(tx.error);
+        });
+        const map = new Map(all);
+        PH.keys = new Set(map.keys());
+        phAllItems().forEach(it => {
+          const key = 'i:' + it.id;
+          if (!it.img && map.has(key)) it.img = map.get(key);
+          if (it.img && map.get(key) === it.img) PH.written.set(key, it.img);
+        });
+        if (map.has('cover')) {
+          if (!state.cover) state.cover = map.get('cover');
+          if (state.cover === map.get('cover')) PH.written.set('cover', state.cover);
+        }
+      } catch (e) {}
+      PH.hydrated = true;
+      persistState();          // 舊資料遷移：將 localStorage 入面嘅相搬去相片庫
+      renderAll();
+      try { if (activeView === 'overview') renderOverview(); } catch (e) {}
+    }
+
+    // 壓縮：一張相縮到指定闊度同畫質（細咗先用）
+    function shrinkDataUrl(d, maxW, q) {
+      return new Promise(res => {
+        const im = new Image();
+        im.onload = () => {
+          const sc = Math.min(1, maxW / im.width);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const out = c.toDataURL('image/jpeg', q);
+          res(out.length < d.length * 0.92 ? out : d);
+        };
+        im.onerror = () => res(d);
+        im.src = d;
+      });
+    }
+    async function shrinkAllPhotos(aggressive) {
+      const maxW = aggressive ? 420 : 560, q = aggressive ? 0.5 : 0.62;
+      let saved = 0, n = 0;
+      for (const it of phAllItems()) {
+        if (!isDataImg(it.img)) continue;
+        const out = await shrinkDataUrl(it.img, maxW, q);
+        if (out !== it.img) { saved += it.img.length - out.length; n++; it.img = out; delete it.imgId; }
+      }
+      if (isDataImg(state.cover)) {
+        const out = await shrinkDataUrl(state.cover, aggressive ? 800 : 1000, aggressive ? 0.55 : 0.68);
+        if (out !== state.cover) { saved += state.cover.length - out.length; n++; state.cover = out; state.coverId = ''; }
+      }
+      persistState();
+      syncSchedulePush();
+      renderAll();
+      return { n, saved };
+    }
+    async function updateStorageInfo() {
+      const el = document.getElementById('storage-info');
+      if (!el) return;
+      let cnt = 0, bytes = 0;
+      phAllItems().forEach(it => { if (isDataImg(it.img)) { cnt++; bytes += it.img.length * 0.75; } });
+      if (isDataImg(state.cover)) { cnt++; bytes += state.cover.length * 0.75; }
+      let extra = '';
+      try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); extra = ` · 裝置分配 ${(e.usage / 1048576).toFixed(1)} / ${Math.round(e.quota / 1048576)} MB`; } } catch (e) {}
+      el.textContent = `📦 相片 ${cnt} 張，約 ${(bytes / 1048576).toFixed(1)} MB（${PH.ok ? '已用相片庫，容量充足' : '相片庫唔可用，用緊舊方式'}）${extra}`;
     }
 
     function saveState(msg = '已自動儲存 ✨') {
@@ -2412,17 +2601,24 @@
 
     // ===== 相片工具 =====
     // 壓縮手機相片，避免 localStorage 太大
-    function compressImageFile(file, cb, maxW = 720) {
+    function compressImageFile(file, cb, maxW = 640) {
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          cb(canvas.toDataURL('image/jpeg', 0.72));
+          const enc = (w, q) => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, w / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', q);
+          };
+          // 目標 ≈ 80KB：超標就自動降畫質／尺寸
+          let out = enc(maxW, 0.7);
+          if (out.length > 110000) out = enc(maxW * 0.85, 0.58);
+          if (out.length > 110000) out = enc(maxW * 0.7, 0.5);
+          cb(out);
         };
         img.onerror = () => showToast('呢張相讀唔到，試另一張');
         img.src = ev.target.result;
@@ -2672,6 +2868,7 @@
       const pushed = cascadeFrom(day, to);
       saveState(`「${st.name}」已排入 Day ${activeDayIdx + 1}（${st.time}）${pushed ? `，後面 ${pushed} 個行程順延` : ''} ✨`);
       renderAll();
+      return st.id;
     }
 
     function renderWishlist() {
@@ -2679,15 +2876,14 @@
       const wishes = state.wishlist || [];
       const cnt = { shop: 0, food: 0, sight: 0 };
       wishes.forEach(w => cnt[wishGroup(w)]++);
+      const tabBtn = document.querySelector('.top-tab[data-view="wish"]');
+      if (tabBtn) tabBtn.textContent = '🌠 許願池' + (wishes.length ? ' ' + wishes.length : '');
       const shown = wishes.map((w, i) => ({ w, i })).filter(x => wishTab === 'all' || wishGroup(x.w) === wishTab);
-      const summary = `🛍️${cnt.shop} · 🍜${cnt.food} · 🎡${cnt.sight}`;
       box.innerHTML = `
-        <div class="wish-card ${wishOpen ? 'open' : ''}" id="wish-card">
-          <button class="wish-head" id="wish-toggle">
-            <span>🌠 許願池 <b>${wishes.length}</b> <small>${summary}</small></span>
-            <span class="wish-arrow">${wishOpen ? '▲ 收埋' : '▼ 展開'}</span>
-          </button>
-          ${wishOpen ? `
+        <div class="wish-card open" id="wish-card">
+          <div class="wish-head wish-head-static">
+            <span>🌠 許願池 <b>${wishes.length}</b> <small>🛍️${cnt.shop} · 🍜${cnt.food} · 🎡${cnt.sight}</small></span>
+          </div>
           <div class="wish-tabs">
             ${WISH_TABS.map(([k, l]) => `<button class="wish-tab ${wishTab === k ? 'on' : ''}" data-wtab="${k}">${l}${k === 'all' ? '' : ' ' + cnt[k]}</button>`).join('')}
           </div>
@@ -2699,25 +2895,22 @@
           <div class="wish-list">
             ${shown.length ? shown.map(({ w, i }) => `
               <div class="wish-item" data-wid="${escapeHtml(w.id)}">
-                <button class="wish-drag" data-wish-drag="${escapeHtml(w.id)}" title="拖去時間軸">☰</button>
                 <div class="wish-text">
                   <strong>${(CAT_META[w.cat] || CAT_META.sight).emoji} ${escapeHtml(w.name)}</strong>
                   ${w.note ? `<p>${escapeHtml(w.note)}</p>` : ''}
                 </div>
                 ${w.img ? `<img class="wish-thumb" src="${escapeHtml(w.img)}" alt="" loading="lazy" />` : ''}
                 <div class="wish-btns">
+                  <button class="card-btn edit-btn" data-wish-pick="${escapeHtml(w.id)}">📅 排入某日</button>
                   <label class="card-btn edit-btn wish-cam-btn">📷 ${w.img ? '換相' : '加相'}<input type="file" accept="image/*" data-wish-photo="${escapeHtml(w.id)}" class="vh" /></label>
                   ${w.img ? '' : `<button class="card-btn" data-wish-find="${escapeHtml(w.id)}">🔎 搵相</button>`}
-                  <button class="card-btn edit-btn" data-wish-add="${i}">➕ Day ${activeDayIdx + 1}</button>
                   <button class="card-btn del-btn" data-wish-del="${i}">🗑️</button>
                 </div>
               </div>`).join('') : '<p class="wish-empty">呢度仲未有項目 🧸</p>'}
           </div>
-          <p class="wish-hint">按住 ☰ 拖上時間軸，放開就排入；或者撳「➕」自動接喺當日最尾。</p>` : ''}
+          <p class="wish-hint">撳「📅 排入某日」揀日子；或者<b>長按</b>張卡，震一震之後拖去下面嘅日期方塊。</p>
         </div>`;
 
-      document.getElementById('wish-toggle').addEventListener('click', () => { wishOpen = !wishOpen; renderWishlist(); });
-      if (!wishOpen) return;
       box.querySelectorAll('[data-wtab]').forEach(b => b.addEventListener('click', () => { wishTab = b.dataset.wtab; renderWishlist(); }));
       document.getElementById('wish-add-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -2749,10 +2942,6 @@
         const st = state.wishlist.find(x => x.id === btn.dataset.wishFind);
         if (st) { googleImageSearch(st); showToast('喺 Google 儲存相片，返嚟撳「📷 加相」揀返'); }
       }));
-      box.querySelectorAll('[data-wish-add]').forEach(btn => btn.addEventListener('click', () => {
-        const st = state.wishlist[Number(btn.dataset.wishAdd)];
-        if (st) insertWishToDay(st.id, state.days[activeDayIdx].stops.length);
-      }));
       box.querySelectorAll('[data-wish-del]').forEach(btn => btn.addEventListener('click', () => {
         if (!confirm('確定由許願池刪除？')) return;
         state.wishlist.splice(Number(btn.dataset.wishDel), 1);
@@ -2760,46 +2949,124 @@
         renderAll();
       }));
 
-      // 拖去時間軸
-      box.querySelectorAll('[data-wish-drag]').forEach(h => h.addEventListener('pointerdown', e => {
-        const id = h.dataset.wishDrag;
-        const w = state.wishlist.find(x => x.id === id);
-        if (!w) return;
-        const list = document.getElementById('timeline-list');
-        const card = document.getElementById('wish-card');
-        const x0 = e.clientX, y0 = e.clientY;
-        let dragging = false, ghost = null, rows = [], mids = [], to = null;
-        const clear = () => { rows.forEach(r => r.classList.remove('drop-above', 'drop-below')); list.classList.remove('drop-target'); };
-        beginDrag(e, (pageY, cx, cy) => {
-          if (!dragging) {
-            if (Math.abs(cx - x0) < 8 && Math.abs(cy - y0) < 8) return;
-            dragging = true;
-            rows = [...list.querySelectorAll('.timeline-row')];
-            mids = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + window.scrollY + b.height / 2; });
-            ghost = document.createElement('div');
-            ghost.className = 'wish-ghost';
-            ghost.textContent = ((CAT_META[w.cat] || CAT_META.sight).emoji) + ' ' + w.name;
-            document.body.appendChild(ghost);
-          }
-          ghost.style.left = (cx - 60) + 'px';
-          ghost.style.top = (cy - 22) + 'px';
-          clear();
-          const cb = card.getBoundingClientRect();
-          const overCard = cx >= cb.left && cx <= cb.right && cy >= cb.top && cy <= cb.bottom;
-          const listTop = list.getBoundingClientRect().top + window.scrollY;
-          if (overCard || pageY < listTop - 20) { to = null; return; }
-          to = mids.filter(m => m < pageY).length;
-          if (!rows.length) list.classList.add('drop-target');
-          else if (to < rows.length) rows[to].classList.add('drop-above');
-          else rows[rows.length - 1].classList.add('drop-below');
-        }, cancelled => {
-          clear();
-          if (ghost) ghost.remove();
-          if (cancelled || !dragging) return;
-          if (to === null) return showToast('拖上面時間軸想放嘅位置先放手');
-          insertWishToDay(id, to);
-        });
+      // 撳「排入某日」：卡片震一震 → 下面彈出日期方塊 → 揀日子 → 飛過去
+      box.querySelectorAll('[data-wish-pick]').forEach(btn => btn.addEventListener('click', () => {
+        const item = btn.closest('.wish-item');
+        wishPick = { id: btn.dataset.wishPick, item };
+        item.classList.remove('shaking'); void item.offsetWidth; item.classList.add('shaking');
+        try { navigator.vibrate && navigator.vibrate([18, 30, 18]); } catch (e) {}
+        setTimeout(() => { item.classList.remove('shaking'); if (wishPick) showDayBar('揀日子 👇（撳空白位取消）'); }, 520);
       }));
+
+      // 長按張卡（震） → 拖去日期方塊
+      box.querySelectorAll('.wish-item').forEach(item => {
+        item._lpSkip = e => !!e.target.closest('button, label, input, img');
+        onLongPress(item, e => {
+          const id = item.dataset.wid;
+          const w = state.wishlist.find(x => x.id === id);
+          if (!w) return;
+          item.classList.add('shaking', 'lifted');
+          showDayBar('放落想排入嘅日子 👇');
+          let ghost = document.createElement('div');
+          ghost.className = 'wish-ghost';
+          ghost.textContent = ((CAT_META[w.cat] || CAT_META.sight).emoji) + ' ' + w.name;
+          document.body.appendChild(ghost);
+          let over = null;
+          const tileAt = (cx, cy) => { const el = document.elementFromPoint(cx, cy); return el && el.closest ? el.closest('#wish-daybar .wd-tile') : null; };
+          beginDrag(e, (pageY, cx, cy) => {
+            ghost.style.left = (cx - 60) + 'px';
+            ghost.style.top = (cy - 50) + 'px';
+            const t = tileAt(cx, cy);
+            if (t !== over) { if (over) over.classList.remove('wd-over'); over = t; if (t) { t.classList.add('wd-over'); try { navigator.vibrate && navigator.vibrate(8); } catch (err) {} } }
+          }, cancelled => {
+            item.classList.remove('shaking', 'lifted');
+            const rect = ghost.getBoundingClientRect();
+            ghost.remove();
+            const di = over ? Number(over.dataset.di) : -1;
+            if (over) over.classList.remove('wd-over');
+            if (cancelled || di < 0) { hideDayBar(); if (!cancelled) showToast('放喺下面嘅日期方塊先會排入 📅'); return; }
+            flyWishToDay(id, di, rect, ghost.textContent);
+          });
+        }, null, 420);
+      });
+    }
+
+    // ---- 日期方塊列（揀日子 / 拖放目標）----
+    let wishPick = null;
+    function ensureDayBar() {
+      let bar = document.getElementById('wish-daybar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'wish-daybar';
+        bar.className = 'wish-daybar';
+        bar.innerHTML = '<div class="wd-title"></div><div class="wd-tiles"></div>';
+        document.body.appendChild(bar);
+        bar.addEventListener('click', e => {
+          const t = e.target.closest('.wd-tile');
+          if (!t || !wishPick) return;
+          const { id, item } = wishPick;
+          wishPick = null;
+          const rect = item.getBoundingClientRect();
+          flyWishToDay(id, Number(t.dataset.di), rect, item.querySelector('strong') ? item.querySelector('strong').textContent : '');
+        });
+        document.addEventListener('pointerdown', e => {
+          if (wishPick && !e.target.closest('#wish-daybar, [data-wish-pick]')) { wishPick = null; hideDayBar(); }
+        }, true);
+      }
+      return bar;
+    }
+    function showDayBar(title) {
+      const bar = ensureDayBar();
+      bar.querySelector('.wd-title').textContent = title;
+      bar.querySelector('.wd-tiles').innerHTML = state.days.map((d, i) =>
+        `<button class="wd-tile" data-di="${i}"><b>D${i + 1}</b><small>${escapeHtml(d.date || '')}</small><i>${d.stops.length}</i></button>`).join('');
+      requestAnimationFrame(() => bar.classList.add('show'));
+    }
+    function hideDayBar() {
+      const bar = document.getElementById('wish-daybar');
+      if (bar) bar.classList.remove('show');
+    }
+    // 卡片縮細飛去日期方塊 → 方塊彈一下 → 跳去時間軸，新行程閃一閃
+    function flyWishToDay(id, di, rect, label) {
+      const tile = document.querySelector(`#wish-daybar .wd-tile[data-di="${di}"]`);
+      if (!tile) return jumpInsert(id, di);
+      const tr = tile.getBoundingClientRect();
+      const fly = document.createElement('div');
+      fly.className = 'wish-fly';
+      fly.textContent = label || '';
+      const w = Math.min(rect.width || 160, 240), h = Math.min(rect.height || 44, 64);
+      Object.assign(fly.style, { left: rect.left + 'px', top: rect.top + 'px', width: w + 'px', height: h + 'px' });
+      document.body.appendChild(fly);
+      const dx = tr.left + tr.width / 2 - (rect.left + w / 2), dy = tr.top + tr.height / 2 - (rect.top + h / 2);
+      const done = () => {
+        fly.remove();
+        tile.classList.add('wd-hit');
+        try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+        setTimeout(() => { hideDayBar(); jumpInsert(id, di); }, 360);
+      };
+      if (!fly.animate) return done();
+      fly.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
+        { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 50}px) scale(.62) rotate(-7deg)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.14) rotate(0)`, opacity: .35 }
+      ], { duration: 640, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).onfinish = done;
+    }
+    function jumpInsert(id, di) {
+      activeDayIdx = di;
+      stopFly();
+      switchView('timeline');
+      const day = state.days[di];
+      const sid = insertWishToDay(id, day.stops.length);
+      requestAnimationFrame(() => {
+        const idx = day.stops.findIndex(x => x.id === sid);
+        const row = document.querySelector(`#timeline-list .timeline-row[data-idx="${idx}"]`);
+        const tab = document.querySelector('#day-tabs .day-tab.active');
+        if (tab && tab.scrollIntoView) tab.scrollIntoView({ inline: 'center', block: 'nearest' });
+        if (!row) return;
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        row.classList.add('just-added');
+        setTimeout(() => row.classList.remove('just-added'), 2200);
+      });
     }
 
     function escapeHtml(str) {
@@ -2815,6 +3082,7 @@
       el.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (dragActive) return;
+        if (el._lpSkip && el._lpSkip(e)) return;
         const sx = e.clientX, sy = e.clientY, pid = e.pointerId;
         let lx = sx, ly = sy;
         el.classList.add('pressing');
@@ -4331,6 +4599,12 @@
       reader.readAsText(file);
     });
 
+    document.getElementById('btn-shrink-photos').addEventListener('click', async () => {
+      showToast('壓縮緊相片…');
+      const r = await shrinkAllPhotos(false);
+      updateStorageInfo();
+      showToast(r.n ? `已壓縮 ${r.n} 張，慳咗約 ${(r.saved * 0.75 / 1048576).toFixed(1)} MB ✨` : '相片已經夠細，唔使再壓');
+    });
     document.getElementById('btn-backfill-photos').addEventListener('click', async () => {
       showToast('📷 搵緊相，請稍等...');
       const n = await backfillPhotos(true);
@@ -4354,6 +4628,9 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
       document.getElementById('day-tabs').style.display = view === 'timeline' ? '' : 'none';
       if (view === 'overview') renderOverview();
+      if (view === 'settings') updateStorageInfo();
+      if (view === 'wish') renderWishlist();
+      if (typeof hideDayBar === 'function') hideDayBar();
       window.scrollTo({ top: 0 });
       if (view === 'map') {
         setTimeout(initMapIfNeeded, 80);
@@ -4915,6 +5192,7 @@
     try { if (!state.cover) state.cover = localStorage.getItem(COVER_KEY) || ''; } catch (e) {}
     renderAll();
     switchView(todayDayIndex() >= 0 ? 'timeline' : 'overview');
+    photoStoreInit();
     syncInit();
     // 開機後背景幫未有相嘅地點搵示意圖（每個地點只試一次）
     setTimeout(() => { backfillPhotos(false); }, 2500);
